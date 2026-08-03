@@ -5,11 +5,15 @@ import os
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from bson.objectid import ObjectId
+from dotenv import load_dotenv
+
+load_dotenv()
+
 app = Flask(__name__)
-app.secret_key = 'super_secret_key_sms_dashboard'
+app.secret_key = os.getenv("SECRET_KEY")
 bcrypt = Bcrypt(app)
 
-app.config['MONGO_URL'] = "mongodb+srv://lala:lalakicho@cluster0.1exk2c0.mongodb.net/"
+app.config['MONGO_URL'] = os.getenv("MONGO_URL")
 client = MongoClient(app.config['MONGO_URL'])
 db = client["school_MS"]
 users = db["users"]

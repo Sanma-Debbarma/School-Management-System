@@ -1,0 +1,2 @@
+MONGO_URL=mongodb+srv://lala:lalakicho@cluster0.1exk2c0.mongodb.net/
+SECRET_KEY=super_secret_key_sms_dashboard
