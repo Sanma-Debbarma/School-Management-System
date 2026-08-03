@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SMS Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 500px;">
+            <h1>Create Account</h1>
+            <p class="subtitle">Join the school portal system</p>
+            
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="flash-messages" style="margin-bottom: 1rem;">
+                  {% for message in messages %}
+                    <div style="padding: 0.75rem; background-color: #fee2e2; color: #991b1b; border-radius: var(--radius-md); font-size: 0.9rem; margin-bottom: 0.5rem; border: 1px solid #f87171;">
+                      {{ message }}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('register') }}" method="POST">
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-input" placeholder="Username" required>
+                </div>
+            
+                <div class="form-group">
+                    <label for="role">Select Role</label>
+                    <select id="role" name="role" class="form-input" required style="appearance: auto;">
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" class="form-input" required style="appearance: auto;">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="student@gmail.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Create Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required style="padding-right: 2.5rem;">
+                        <i class="fa-regular fa-eye toggle-password" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary); transition: color var(--transition-fast);"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" class="form-input" placeholder="Phone Number" required>
+                </div>
+                
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
