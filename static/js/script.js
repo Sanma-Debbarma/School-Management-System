@@ -1,60 +1,74 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Mobile Sidebar Toggle
+    // Mobile Sidebar Drawer & Backdrop
     const mobileToggle = document.getElementById('mobileToggle');
     const sidebar = document.getElementById('sidebar');
-    
+    const sidebarClose = document.getElementById('sidebarClose');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    const closeSidebar = () => {
+        if (!sidebar) return;
+        sidebar.classList.remove('open');
+        if (sidebarBackdrop) sidebarBackdrop.classList.remove('visible');
+    };
+
+    const openSidebar = () => {
+        if (!sidebar) return;
+        sidebar.classList.add('open');
+        if (sidebarBackdrop) sidebarBackdrop.classList.add('visible');
+    };
+
     if (mobileToggle && sidebar) {
         mobileToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('open');
-        });
-        
-        // Close sidebar when clicking outside on mobile
-        document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 768) {
-                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target) && sidebar.classList.contains('open')) {
-                    sidebar.classList.remove('open');
-                }
+            if (sidebar.classList.contains('open')) {
+                closeSidebar();
+            } else {
+                openSidebar();
             }
         });
     }
 
-    // Interactive Nav Items
-    const navItems = document.querySelectorAll('.nav-item');
-    navItems.forEach(item => {
-        item.addEventListener('click', function(e) {
-            // Unset active class on all
-            navItems.forEach(nav => nav.classList.remove('active'));
-            // Set active class on clicked element
-            this.classList.add('active');
-            
-            // Add a small click animation effect
-            this.style.transform = 'scale(0.98)';
-            setTimeout(() => {
-                this.style.transform = 'scale(1)';
-            }, 100);
-        });
+    if (sidebarClose) {
+        sidebarClose.addEventListener('click', closeSidebar);
+    }
+
+    if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', closeSidebar);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeSidebar();
+            const modal = document.getElementById('editProfileModal');
+            if (modal && modal.style.display === 'flex') {
+                modal.style.display = 'none';
+            }
+        }
     });
 
-    // Form inputs focus animation
-    const inputs = document.querySelectorAll('.form-input');
-    inputs.forEach(input => {
-        input.addEventListener('focus', () => {
-            input.parentElement.style.transform = 'translateX(2px)';
-            input.parentElement.style.transition = 'transform 0.2s ease';
+    // Live Table Filter for Top Search Bar
+    const searchInput = document.getElementById('globalSearchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim().toLowerCase();
+            const tables = document.querySelectorAll('.searchable-table tbody');
+            tables.forEach((tbody) => {
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                rows.forEach((row) => {
+                    if (row.querySelector('.empty-state')) return;
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = !query || text.includes(query) ? '' : 'none';
+                });
+            });
         });
-        
-        input.addEventListener('blur', () => {
-            input.parentElement.style.transform = 'translateX(0)';
-        });
-    });
+    }
 
     // Password Visibility Toggle
     const togglePasswords = document.querySelectorAll('.toggle-password');
-    togglePasswords.forEach(toggle => {
-        toggle.addEventListener('click', function() {
-            // Find the input adjacent to this icon
+    togglePasswords.forEach((toggle) => {
+        toggle.addEventListener('click', function () {
             const input = this.previousElementSibling;
-            
+            if (!input) return;
+
             if (input.type === 'password') {
                 input.type = 'text';
                 this.classList.remove('fa-eye');

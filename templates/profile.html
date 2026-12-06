@@ -1,269 +1,229 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile | SMS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
+{% block title %}Profile | EduPortal SMS{% endblock %}
+{% block search_placeholder %}Search...{% endblock %}
 
-<body>
-    <div class="dashboard-layout">
+{% block body_wrapper %}
+<div class="dashboard-body profile-body">
+    <div class="profile-header-banner"></div>
 
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <h2><i class="fa-solid fa-graduation-cap"></i> EduPortal</h2>
+    <div class="profile-container">
+        <div class="profile-card main-profile-card">
+            <div class="profile-avatar-large">
+                {{ user.username[0].upper() if user and user.username else 'U' }}
             </div>
-            <nav class="sidebar-nav">
-                <a href="{{ url_for('admin') if session.get('role') == 'admin' else url_for('teacher') if session.get('role') == 'teacher' else url_for('student') }}"
-                    class="nav-item">
-                    <i class="fa-solid fa-border-all"></i>
-                    <span>Dashboard</span>
-                </a>
-                {% if session.get('role') == 'admin' %}
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Students</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-chalkboard-user"></i>
-                    <span>Teachers</span>
-                </a>
-                {% endif %}
-                <a href="{{ url_for('assignments') }}" class="nav-item">
-                    <i class="fa-solid fa-file-pen"></i>
-                    <span>Assignments</span>
-                </a>
-                <a href="{{ url_for('grades') }}" class="nav-item">
-                    <i class="fa-solid fa-award"></i>
-                    <span>Grades</span>
-                </a>
-                <a href="{{ url_for('attendance') }}" class="nav-item">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>Attendance</span>
-                </a>
-                <div style="margin: 2rem 0; border-top: 1px solid var(--border-color);"></div>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Settings</span>
-                </a>
-                <a href="{{ url_for('logout') }}" class="nav-item">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </a>
-            </nav>
-        </aside>
+            <h1 class="profile-name">{{ user.username }}</h1>
+            <p class="profile-role">
+                <i class="fa-solid fa-shield-halved"></i>
+                {{ user.role.title() }}
+            </p>
 
-        <!-- Main Content Area -->
-        <main class="main-content">
-
-            <!-- Top Header -->
-            <header class="top-header">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <button class="mobile-toggle" id="mobileToggle">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
-                    <div class="header-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" placeholder="Search...">
-                    </div>
+            <div class="profile-stats">
+                <div class="p-stat">
+                    <span class="p-stat-val">DCST</span>
+                    <span class="p-stat-label">Courses</span>
                 </div>
-
-                <div class="header-actions">
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="badge">3</span>
-                    </button>
-                    <div class="user-profile">
-                        <div class="avatar">{{ user.username[0].upper() }}</div>
-                        <div style="display: none; @media(min-width: 768px) { display: block; }">
-                            <span
-                                style="font-weight: 500; font-size: 0.9rem; display: block; text-transform: capitalize;">{{
-                                user.username }}</span>
-                            <span
-                                style="font-size: 0.75rem; color: var(--text-secondary); text-transform: capitalize;">{{
-                                user.role }}</span>
-                        </div>
-                    </div>
+                <div class="p-stat">
+                    <span class="p-stat-val">4</span>
+                    <span class="p-stat-label">Semester</span>
                 </div>
-            </header>
-
-            <!-- Profile Body -->
-            <div class="dashboard-body profile-body">
-                {% with messages = get_flashed_messages() %}
-                {% if messages %}
-                <div class="flash-messages" style="padding: 1rem 2rem;">
-                    {% for message in messages %}
-                    <div class="alert alert-info"
-                        style="background-color: #e0f2fe; color: #0369a1; padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; border: 1px solid #bae6fd;">
-                        {{ message }}
-                    </div>
-                    {% endfor %}
+                <div class="p-stat">
+                    <span class="p-stat-val">24</span>
+                    <span class="p-stat-label">Roll No.</span>
                 </div>
-                {% endif %}
-                {% endwith %}
+            </div>
+        </div>
 
-                <div class="profile-header-banner"></div>
+        <div class="profile-content-area">
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-messages" style="margin-bottom: 0;">
+                {% for message in messages %}
+                {% set is_success = ('success' in message.lower() or 'updated' in message.lower()) %}
+                <div class="flash-alert {{ 'flash-alert--success' if is_success else 'flash-alert--error' }}">
+                    <i class="fa-solid {{ 'fa-circle-check' if is_success else 'fa-circle-exclamation' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
 
-                <div class="profile-container">
-                    <div class="profile-card main-profile-card">
-                        <div class="profile-avatar-large">
-                            {{ user.username[0].upper() }}
-                            <button class="edit-avatar-btn"><i class="fa-solid fa-camera"></i></button>
-                        </div>
-                        <h1 class="profile-name">{{ user.username }}</h1>
-                        <p class="profile-role"><i class="fa-solid fa-shield-halved"></i> {{ user.role.title() }}</p>
+            <div class="profile-tabs" role="tablist">
+                <button type="button" class="p-tab active" data-tab="personal">Personal Info</button>
+                <button type="button" class="p-tab" data-tab="academic">Academic Info</button>
+                <button type="button" class="p-tab" data-tab="security">Account & Security</button>
+            </div>
 
-                        <div class="profile-stats">
-                            <div class="p-stat">
-                                <span class="p-stat-val">DCST</span>
-                                <span class="p-stat-label">Courses</span>
-                            </div>
-                            <div class="p-stat">
-                                <span class="p-stat-val">4</span>
-                                <span class="p-stat-label">Semester</span>
-                            </div>
-                            <div class="p-stat">
-                                <span class="p-stat-val">24</span>
-                                <span class="p-stat-label">Roll No.</span>
-                            </div>
-                        </div>
+            <div class="tab-panel active" id="tab-personal">
+                <div class="profile-details-card panel">
+                    <div class="p-detail-header">
+                        <h2><i class="fa-regular fa-address-card"></i> Contact Information</h2>
+                        <button type="button" class="btn btn-outline btn-sm" id="editProfileBtn">
+                            <i class="fa-solid fa-pen"></i> Edit
+                        </button>
                     </div>
 
-                    <div class="profile-content-area">
-                        <div class="profile-tabs">
-                            <button class="p-tab active">Personal Info</button>
-                            <button class="p-tab">Account Settings</button>
-                            <button class="p-tab">Security</button>
+                    <div class="p-detail-grid">
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Full Name</span>
+                            <span class="p-detail-value">{{ user.username.title() }}</span>
                         </div>
-
-                        <div class="profile-details-card panel">
-                            <div class="p-detail-header">
-                                <h2><i class="fa-regular fa-address-card"></i> Contact Information</h2>
-                                <button class="btn btn-outline btn-sm" id="editProfileBtn"><i
-                                        class="fa-solid fa-pen"></i> Edit</button>
-                            </div>
-
-                            <div class="p-detail-grid">
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Full Name</span>
-                                    <span class="p-detail-value">{{ user.username.title() }}</span>
-                                </div>
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Email Address</span>
-                                    <span class="p-detail-value">{{ user.email }}</span>
-                                </div>
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Phone Number</span>
-                                    <span class="p-detail-value">{{ user.phone }}</span>
-                                </div>
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Gender</span>
-                                    <span class="p-detail-value">{{ user.gender.title() }}</span>
-                                </div>
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Location</span>
-                                    <span class="p-detail-value">New York, USA</span>
-                                </div>
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Joined</span>
-                                    <span class="p-detail-value">August 2025</span>
-                                </div>
-                            </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Email Address</span>
+                            <span class="p-detail-value">{{ user.email }}</span>
                         </div>
-
-                        <div class="profile-details-card panel mt-4">
-                            <div class="p-detail-header">
-                                <h2><i class="fa-solid fa-graduation-cap"></i> Academic Information</h2>
-                            </div>
-                            <div class="p-detail-grid">
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Department</span>
-                                    <span class="p-detail-value">Computer Science</span>
-                                </div>
-                                <div class="p-detail-item">
-                                    <span class="p-detail-label">Status</span>
-                                    <span class="p-detail-value"><span
-                                            class="status-badge active-status">Active</span></span>
-                                </div>
-                            </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Phone Number</span>
+                            <span class="p-detail-value">{{ user.phone }}</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Gender</span>
+                            <span class="p-detail-value">{{ user.gender.title() }}</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Location</span>
+                            <span class="p-detail-value">New York, USA</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Joined</span>
+                            <span class="p-detail-value">August 2025</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-        </main>
-    </div>
-
-    <!-- Edit Profile Modal -->
-    <div id="editProfileModal" class="modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-        <div class="modal-content"
-            style="background-color: var(--surface-color); padding: 2rem; border-radius: var(--radius-lg); width: 100%; max-width: 500px; box-shadow: var(--shadow-lg);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                <h2 style="font-size: 1.25rem; font-weight: 600;">Edit Profile</h2>
-                <button id="closeModalBtn"
-                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary);">&times;</button>
+            <div class="tab-panel" id="tab-academic">
+                <div class="profile-details-card panel">
+                    <div class="p-detail-header">
+                        <h2><i class="fa-solid fa-graduation-cap"></i> Academic Information</h2>
+                    </div>
+                    <div class="p-detail-grid">
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Department</span>
+                            <span class="p-detail-value">Computer Science</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Program</span>
+                            <span class="p-detail-value">DCST</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Semester</span>
+                            <span class="p-detail-value">4</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Status</span>
+                            <span class="p-detail-value">
+                                <span class="status-badge active-status">Active</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <form action="{{ url_for('edit_profile') }}" method="POST">
-                <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" class="form-input" value="{{ user.email }}" required>
+
+            <div class="tab-panel" id="tab-security">
+                <div class="profile-details-card panel">
+                    <div class="p-detail-header">
+                        <h2><i class="fa-solid fa-shield-halved"></i> Account & Security</h2>
+                    </div>
+                    <div class="p-detail-grid">
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Username</span>
+                            <span class="p-detail-value">{{ user.username }}</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Portal Role</span>
+                            <span class="p-detail-value">{{ user.role.title() }}</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Password Protection</span>
+                            <span class="p-detail-value">Bcrypt Encrypted</span>
+                        </div>
+                        <div class="p-detail-item">
+                            <span class="p-detail-label">Session Status</span>
+                            <span class="p-detail-value">
+                                <span class="status-badge active-status">Signed In</span>
+                            </span>
+                        </div>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="text" id="phone" name="phone" class="form-input" value="{{ user.phone }}" required>
-                </div>
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="text" id="phone" name="phone" class="form-input" value="{{ user.phone }}" required>
-                </div>
-                <div class="form-group">
-                    <label for="gender">Gender</label>
-                    <select id="gender" name="gender" class="form-input" required>
-                        <option value="male" {% if user.gender=='male' %}selected{% endif %}>Male</option>
-                        <option value="female" {% if user.gender=='female' %}selected{% endif %}>Female</option>
-                        <option value="other" {% if user.gender=='other' %}selected{% endif %}>Other</option>
-                    </select>
-                </div>
-                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                    <button type="button" id="cancelModalBtn" class="btn btn-outline" style="flex: 1;">Cancel</button>
-                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
+</div>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const modal = document.getElementById('editProfileModal');
-            const editBtn = document.getElementById('editProfileBtn');
-            const closeBtn = document.getElementById('closeModalBtn');
-            const cancelBtn = document.getElementById('cancelModalBtn');
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Edit Profile</h2>
+            <button type="button" id="closeModalBtn" class="modal-close" aria-label="Close modal">&times;</button>
+        </div>
+        <form action="{{ url_for('edit_profile') }}" method="POST">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-input" value="{{ user.email }}" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone" name="phone" class="form-input" value="{{ user.phone }}" required>
+            </div>
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" class="form-input" required>
+                    <option value="male" {% if user.gender=='male' %}selected{% endif %}>Male</option>
+                    <option value="female" {% if user.gender=='female' %}selected{% endif %}>Female</option>
+                    <option value="other" {% if user.gender=='other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="cancelModalBtn" class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
 
-            function openModal() {
-                modal.style.display = 'flex';
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('editProfileModal');
+        const editBtn = document.getElementById('editProfileBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelModalBtn');
+
+        function openModal() {
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            if (modal) modal.style.display = 'none';
+        }
+
+        if (editBtn) editBtn.addEventListener('click', openModal);
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+        window.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                closeModal();
             }
+        });
 
-            function closeModal() {
-                modal.style.display = 'none';
-            }
-
-            editBtn.addEventListener('click', openModal);
-            closeBtn.addEventListener('click', closeModal);
-            cancelBtn.addEventListener('click', closeModal);
-
-            window.addEventListener('click', function (e) {
-                if (e.target === modal) {
-                    closeModal();
-                }
+        // Interactive profile tabs
+        const tabs = document.querySelectorAll('.p-tab');
+        const panels = document.querySelectorAll('.tab-panel');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-tab');
+                tabs.forEach(t => t.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                const targetPanel = document.getElementById(`tab-${target}`);
+                if (targetPanel) targetPanel.classList.add('active');
             });
         });
-    </script>
-</body>
-
-</html>
+    });
+</script>
+{% endblock %}

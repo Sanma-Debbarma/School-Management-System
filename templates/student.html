@@ -1,203 +1,137 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard | SMS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
+{% block title %}Student Dashboard | EduPortal SMS{% endblock %}
 
-<body>
-    <div class="dashboard-layout">
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Welcome back, {{ (user.username | title) if user else 'Student' }}</h1>
+        <p class="page-subtitle">Track your attendance, grade reports, and upcoming coursework.</p>
+    </div>
+    <a href="{{ url_for('attendance') }}" class="btn btn-soft">
+        <i class="fa-solid fa-calendar-check"></i>
+        View Full Attendance
+    </a>
+</div>
 
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <h2><i class="fa-solid fa-graduation-cap"></i> EduPortal</h2>
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Attendance Rate</span>
+            <div class="stat-icon stat-icon--success">
+                <i class="fa-solid fa-check-to-slot"></i>
             </div>
-            <nav class="sidebar-nav">
-                <a href="#" class="nav-item active">
-                    <i class="fa-solid fa-border-all"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="{{ url_for('assignments') }}" class="nav-item">
-                    <i class="fa-solid fa-file-pen"></i>
-                    <span>Assignments</span>
-                </a>
-                <a href="{{ url_for('grades') }}" class="nav-item">
-                    <i class="fa-solid fa-award"></i>
-                    <span>Grades</span>
-                </a>
-                <a href="{{ url_for('attendance') }}" class="nav-item">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>Attendance</span>
-                </a>
-                <div style="margin: 2rem 0; border-top: 1px solid var(--border-color);"></div>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Settings</span>
-                </a>
-                <a href="{{ url_for('login') }}" class="nav-item">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </a>
-            </nav>
-        </aside>
-
-        <!-- Main Content Area -->
-        <main class="main-content">
-
-            <!-- Top Header -->
-            <header class="top-header">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <button class="mobile-toggle" id="mobileToggle">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
-                    <div class="header-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" placeholder="Search resources...">
-                    </div>
-                </div>
-
-                <div class="header-actions">
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="badge">2</span>
-                    </button>
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-envelope"></i>
-                    </button>
-                    <a href="{{ url_for('profile') }}" class="user-profile" style="color: inherit; text-decoration: none;">
-                        <div class="avatar">{{ user.username[0].upper() if user else 'U' }}</div>
-                        <div style="display: none; @media(min-width: 768px) { display: block; }">
-                            <span style="font-weight: 500; font-size: 0.9rem; display: block; text-transform: capitalize;">{{ user.username if user else 'Student' }}</span>
-                            <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: capitalize;">{{ user.role if user else 'Student' }}</span>
-                        </div>
-                    </a>
-                </div>
-            </header>
-
-            <!-- Dashboard Body -->
-            <div class="dashboard-body">
-                <h1 class="page-title">Student Overview</h1>
-
-                <!-- Stats Grid -->
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <span class="stat-title">Attendance</span>
-                            <div class="stat-icon">
-                                <i class="fa-solid fa-check-to-slot"></i>
-                            </div>
-                        </div>
-                        <div class="stat-value">{{ attendance_percentage }}%</div>
-                        <div class="stat-trend trend-positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            Based on {{ total_classes }} record{% if total_classes != 1 %}s{% endif %}
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <span class="stat-title">Due Assignments</span>
-                            <div class="stat-icon">
-                                <i class="fa-solid fa-clock"></i>
-                            </div>
-                        </div>
-                        <div class="stat-value">0</div>
-                        <div class="stat-trend trend-negative">
-                            <i class="fa-solid fa-arrow-down"></i>
-                            Next due in 2 days
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <span class="stat-title">Average Grade</span>
-                            <div class="stat-icon">
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                        </div>
-                        <div class="stat-value">0</div>
-                        <div class="stat-trend trend-positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            Consistent
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Main Panels -->
-                <div class="dashboard-row">
-                    <!-- Chart Panel -->
-                    <div class="panel">
-                        <h2 class="panel-title">Monthly Attendance</h2>
-                        <div class="chart-container">
-                            <div class="chart-scroll-wrapper">
-                                <div class="chart-content">
-                                    <div class="chart-bars">
-                                {% for pct in monthly_percentages %}
-                                <div class="bar" style="height: {{ pct }}%;" title="{{ pct }}%"></div>
-                                {% endfor %}
-                            </div>
-                            <div class="chart-labels">
-                                <div class="chart-label">Jan</div>
-                                <div class="chart-label">Feb</div>
-                                <div class="chart-label">Mar</div>
-                                <div class="chart-label">Apr</div>
-                                <div class="chart-label">May</div>
-                                <div class="chart-label">Jun</div>
-                                <div class="chart-label">Jul</div>
-                                <div class="chart-label">Aug</div>
-                                <div class="chart-label">Sep</div>
-                                <div class="chart-label">Oct</div>
-                                <div class="chart-label">Nov</div>
-                                <div class="chart-label">Dec</div>
-                            </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Activity Panel -->
-                    <div class="panel">
-                        <h2 class="panel-title">Upcoming Tasks</h2>
-                        <div class="activity-list">
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fa-solid fa-file-pdf"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <p><span class="activity-user">Math Homework</span> chapter 4</p>
-                                    <span class="activity-time">Due Tomorrow</span>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fa-solid fa-vial"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <p><span class="activity-user">Science Project</span> final draft</p>
-                                    <span class="activity-time">Due Friday</span>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fa-solid fa-book"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <p><span class="activity-user">History Quiz</span> chapter 2</p>
-                                    <span class="activity-time">Next Monday</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </main>
+        </div>
+        <div class="stat-value">{{ attendance_percentage }}%</div>
+        <div class="stat-trend trend-positive">
+            <i class="fa-solid fa-circle-check"></i>
+            Based on {{ total_classes }} record{% if total_classes != 1 %}s{% endif %}
+        </div>
     </div>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-</body>
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Assignments</span>
+            <div class="stat-icon">
+                <i class="fa-solid fa-file-pen"></i>
+            </div>
+        </div>
+        <div class="stat-value">Portal</div>
+        <div class="stat-trend trend-neutral">
+            <a href="{{ url_for('assignments') }}">Open assignment reports &rarr;</a>
+        </div>
+    </div>
 
-</html>
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Grade Reports</span>
+            <div class="stat-icon stat-icon--warning">
+                <i class="fa-solid fa-award"></i>
+            </div>
+        </div>
+        <div class="stat-value">PDF</div>
+        <div class="stat-trend trend-neutral">
+            <a href="{{ url_for('grades') }}">View & download marksheets &rarr;</a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Panels -->
+<div class="dashboard-row">
+    <!-- Chart Panel -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-chart-column"></i>
+                Monthly Attendance
+            </h2>
+            <span class="role-chip">Jan – Dec</span>
+        </div>
+        <div class="chart-container">
+            <div class="chart-scroll-wrapper">
+                <div class="chart-content">
+                    <div class="chart-bars">
+                        {% for pct in monthly_percentages %}
+                        <div class="bar" style="height: {{ pct }}%;" title="{{ pct }}%"></div>
+                        {% endfor %}
+                    </div>
+                    <div class="chart-labels">
+                        <div class="chart-label">Jan</div>
+                        <div class="chart-label">Feb</div>
+                        <div class="chart-label">Mar</div>
+                        <div class="chart-label">Apr</div>
+                        <div class="chart-label">May</div>
+                        <div class="chart-label">Jun</div>
+                        <div class="chart-label">Jul</div>
+                        <div class="chart-label">Aug</div>
+                        <div class="chart-label">Sep</div>
+                        <div class="chart-label">Oct</div>
+                        <div class="chart-label">Nov</div>
+                        <div class="chart-label">Dec</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Panel -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-list-check"></i>
+                Quick Actions & Tasks
+            </h2>
+        </div>
+        <div class="activity-list">
+            <div class="activity-item">
+                <div class="activity-icon">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <div class="activity-content">
+                    <p><span class="activity-user">Assignment Reports</span></p>
+                    <span class="activity-time">Review PDFs uploaded by teachers</span>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon activity-icon--success">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <div class="activity-content">
+                    <p><span class="activity-user">Academic Grades</span></p>
+                    <span class="activity-time">View or download published grade PDFs</span>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon activity-icon--warning">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="activity-content">
+                    <p><span class="activity-user">Student Profile</span></p>
+                    <span class="activity-time">Keep email and contact info up to date</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

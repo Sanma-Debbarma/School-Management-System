@@ -7,19 +7,36 @@ from werkzeug.utils import secure_filename
 from bson.objectid import ObjectId
 from dotenv import load_dotenv
 
-load_dotenv()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
 bcrypt = Bcrypt(app)
 
-app.config['MONGO_URL'] = os.getenv("MONGO_URL")
-client = MongoClient(app.config['MONGO_URL'])
+
+# MongoDB Connection
+mongo_uri = os.getenv("MONGO_URL")
+
+if not mongo_uri:
+    raise ValueError("MONGO_URL not found in .env file")
+
+client = MongoClient(mongo_uri, serverSelectionTimeoutMS=5000)
+
 db = client["school_MS"]
+
 users = db["users"]
 grades_collection = db["grades"]
 assignments_collection = db["assignments"]
 attendance_collection = db["attendance"]
+
+# Test Database Connection
+try:
+    client.admin.command("ping")
+    print("MongoDB Connected Successfully!")
+except Exception as e:
+    print("MongoDB Connection Failed:", e)
+
 
 app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads', 'grades')
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB

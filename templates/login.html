@@ -1,59 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | SMS Dashboard</title>
+    <title>Login | EduPortal SMS</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body>
     <div class="auth-container">
         <div class="auth-card">
-            <div style="margin-bottom: 2rem;">
-                <i class="fa-solid fa-graduation-cap" style="font-size: 3rem; color: var(--accent-color);"></i>
+            <div class="auth-brand-badge">
+                <i class="fa-solid fa-graduation-cap"></i>
             </div>
             <h1>Welcome Back</h1>
-            <p class="subtitle">Enter your credentials to access the portal</p>
-            
+            <p class="subtitle">Sign in to your EduPortal School Management account</p>
+
             {% with messages = get_flashed_messages() %}
-              {% if messages %}
-                <div class="flash-messages" style="margin-bottom: 1rem;">
-                  {% for message in messages %}
-                    <div style="padding: 0.75rem; background-color: #fee2e2; color: #991b1b; border-radius: var(--radius-md); font-size: 0.9rem; margin-bottom: 0.5rem; border: 1px solid #f87171;">
-                      {{ message }}
-                    </div>
-                  {% endfor %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                {% set is_success = ('successful' in message.lower()) %}
+                <div class="flash-alert {{ 'flash-alert--success' if is_success else 'flash-alert--error' }}">
+                    <i class="fa-solid {{ 'fa-circle-check' if is_success else 'fa-circle-exclamation' }}"></i>
+                    <span>{{ message }}</span>
                 </div>
-              {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
             {% endwith %}
-            
+
             <form action="{{ url_for('login') }}" method="POST">
                 <div class="form-group">
                     <label for="username">Username</label>
-                    <input type="text" id="username" name="username" class="form-input" placeholder="Username" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <div style="position: relative;">
-                        <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required style="padding-right: 2.5rem;">
-                        <i class="fa-regular fa-eye toggle-password" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary); transition: color var(--transition-fast);"></i>
+                    <div class="input-icon-wrap">
+                        <i class="fa-regular fa-user input-icon-left"></i>
+                        <input type="text" id="username" name="username" class="form-input form-input--with-icon"
+                            placeholder="Enter your username" required autocomplete="username">
                     </div>
                 </div>
-                
-                <div style="text-align: right; margin-bottom: 1.5rem; margin-top: -0.5rem;">
-                    <a href="#" style="font-size: 0.85rem;">Forgot password?</a>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-lock input-icon-left"></i>
+                        <input type="password" id="password" name="password"
+                            class="form-input form-input--with-icon form-input--with-toggle"
+                            placeholder="Enter your password" required autocomplete="current-password">
+                        <i class="fa-regular fa-eye toggle-password" title="Show/hide password"></i>
+                    </div>
                 </div>
-                
-                <button type="submit" class="btn btn-primary">Sign In</button>
+
+                <div class="auth-meta-row">
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Sign In
+                </button>
             </form>
-            
+
             <div class="auth-footer">
-                Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+                Don't have an account? <a href="{{ url_for('register') }}">Create an account</a>
             </div>
         </div>
     </div>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
+
 </html>

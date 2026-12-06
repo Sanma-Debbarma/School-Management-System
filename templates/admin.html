@@ -1,221 +1,155 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | SMS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
-    <div class="dashboard-layout">
-        
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <h2><i class="fa-solid fa-graduation-cap"></i> EduPortal</h2>
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | EduPortal SMS{% endblock %}
+{% block search_placeholder %}Search students, classes...{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Admin Overview</h1>
+        <p class="page-subtitle">Monitor school operations, student attendance, and academic records.</p>
+    </div>
+    <div class="table-actions">
+        <a href="{{ url_for('attendance') }}" class="btn btn-outline">
+            <i class="fa-solid fa-calendar-check"></i>
+            Attendance
+        </a>
+        <a href="{{ url_for('grades') }}" class="btn btn-primary">
+            <i class="fa-solid fa-award"></i>
+            Grades
+        </a>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Total Students</span>
+            <div class="stat-icon">
+                <i class="fa-solid fa-users"></i>
             </div>
-            <nav class="sidebar-nav">
-                <a href="#" class="nav-item active">
-                    <i class="fa-solid fa-border-all"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Students</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-chalkboard-user"></i>
-                    <span>Teachers</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    <span>Schedule</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-book"></i>
-                    <span>Academics</span>
-                </a>
-                <a href="{{ url_for('attendance') }}" class="nav-item">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>Attendance</span>
-                </a>
-                <div style="margin: 2rem 0; border-top: 1px solid var(--border-color);"></div>
-                <a href="{{ url_for('profile') }}" class="nav-item">
-                    <i class="fa-regular fa-user"></i>
-                    <span>Profile</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Settings</span>
-                </a>
-                <a href="{{ url_for('login') }}" class="nav-item">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </a>
-            </nav>
-        </aside>
-
-        <!-- Main Content Area -->
-        <main class="main-content">
-            
-            <!-- Top Header -->
-            <header class="top-header">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <button class="mobile-toggle" id="mobileToggle">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
-                    <div class="header-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" placeholder="Search students, classes...">
-                    </div>
-                </div>
-                
-                <div class="header-actions">
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="badge">3</span>
-                    </button>
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-envelope"></i>
-                    </button>
-                    <a href="{{ url_for('profile') }}" class="user-profile" style="color: inherit;">
-                        <div class="avatar">AD</div>
-                        <div style="display: none; @media(min-width: 768px) { display: block; }">
-                            <span style="font-weight: 500; font-size: 0.9rem; display: block;">Admin User</span>
-                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Administrator</span>
-                        </div>
-                    </a>
-                </div>
-            </header>
-
-            <!-- Dashboard Body -->
-            <div class="dashboard-body">
-                <h1 class="page-title">Admin Overview</h1>
-                
-                <!-- Stats Grid -->
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <span class="stat-title">Total Students</span>
-                            <div class="stat-icon">
-                                <i class="fa-solid fa-users"></i>
-                            </div>
-                        </div>
-                        <div class="stat-value">1,245</div>
-                        <div class="stat-trend trend-positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            +12% from last year
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <span class="stat-title">Total Teachers</span>
-                            <div class="stat-icon">
-                                <i class="fa-solid fa-chalkboard-user"></i>
-                            </div>
-                        </div>
-                        <div class="stat-value">84</div>
-                        <div class="stat-trend trend-positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            +3% from last year
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <span class="stat-title">Revenue</span>
-                            <div class="stat-icon">
-                                <i class="fa-solid fa-dollar-sign"></i>
-                            </div>
-                        </div>
-                        <div class="stat-value">$124,500</div>
-                        <div class="stat-trend trend-positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            +8% from last month
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Main Panels -->
-                <div class="dashboard-row">
-                    <!-- Chart Panel -->
-                    <div class="panel">
-                        <h2 class="panel-title">Monthly Attendance Overview</h2>
-                        <div class="chart-container">
-                            <div class="chart-scroll-wrapper">
-                                <div class="chart-content">
-                                    <div class="chart-bars">
-                                <div class="bar" style="height: 60%;" title="60%"></div>
-                                <div class="bar" style="height: 80%;" title="80%"></div>
-                                <div class="bar" style="height: 95%;" title="95%"></div>
-                                <div class="bar" style="height: 70%;" title="70%"></div>
-                                <div class="bar" style="height: 85%;" title="85%"></div>
-                                <div class="bar" style="height: 90%;" title="90%"></div>
-                                <div class="bar" style="height: 92%;" title="92%"></div>
-                                <div class="bar" style="height: 85%;" title="85%"></div>
-                                <div class="bar" style="height: 89%;" title="89%"></div>
-                                <div class="bar" style="height: 94%;" title="94%"></div>
-                                <div class="bar" style="height: 91%;" title="91%"></div>
-                                <div class="bar" style="height: 96%;" title="96%"></div>
-                            </div>
-                            <div class="chart-labels">
-                                <div class="chart-label">Jan</div>
-                                <div class="chart-label">Feb</div>
-                                <div class="chart-label">Mar</div>
-                                <div class="chart-label">Apr</div>
-                                <div class="chart-label">May</div>
-                                <div class="chart-label">Jun</div>
-                                <div class="chart-label">Jul</div>
-                                <div class="chart-label">Aug</div>
-                                <div class="chart-label">Sep</div>
-                                <div class="chart-label">Oct</div>
-                                <div class="chart-label">Nov</div>
-                                <div class="chart-label">Dec</div>
-                            </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Activity Panel -->
-                    <div class="panel">
-                        <h2 class="panel-title">Recent Activity</h2>
-                        <div class="activity-list">
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fa-solid fa-user-plus"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <p><span class="activity-user">New Student</span> registration completed</p>
-                                    <span class="activity-time">10 mins ago</span>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fa-solid fa-money-bill-transfer"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <p><span class="activity-user">Fee Payment</span> received for Grade 10</p>
-                                    <span class="activity-time">1 hour ago</span>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fa-solid fa-triangle-exclamation"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <p><span class="activity-user">System Alert</span> backup completed</p>
-                                    <span class="activity-time">3 hours ago</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-        </main>
+        </div>
+        <div class="stat-value">1,245</div>
+        <div class="stat-trend trend-positive">
+            <i class="fa-solid fa-arrow-up"></i>
+            +12% from last year
+        </div>
     </div>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-</body>
-</html>
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Total Teachers</span>
+            <div class="stat-icon stat-icon--success">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+        </div>
+        <div class="stat-value">84</div>
+        <div class="stat-trend trend-positive">
+            <i class="fa-solid fa-arrow-up"></i>
+            +3% from last year
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Revenue</span>
+            <div class="stat-icon stat-icon--warning">
+                <i class="fa-solid fa-dollar-sign"></i>
+            </div>
+        </div>
+        <div class="stat-value">$124,500</div>
+        <div class="stat-trend trend-positive">
+            <i class="fa-solid fa-arrow-up"></i>
+            +8% from last month
+        </div>
+    </div>
+</div>
+
+<!-- Main Panels -->
+<div class="dashboard-row">
+    <!-- Chart Panel -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-chart-column"></i>
+                Monthly Attendance Overview
+            </h2>
+            <span class="role-chip">Academic Year</span>
+        </div>
+        <div class="chart-container">
+            <div class="chart-scroll-wrapper">
+                <div class="chart-content">
+                    <div class="chart-bars">
+                        <div class="bar" style="height: 60%;" title="60%"></div>
+                        <div class="bar" style="height: 80%;" title="80%"></div>
+                        <div class="bar" style="height: 95%;" title="95%"></div>
+                        <div class="bar" style="height: 70%;" title="70%"></div>
+                        <div class="bar" style="height: 85%;" title="85%"></div>
+                        <div class="bar" style="height: 90%;" title="90%"></div>
+                        <div class="bar" style="height: 92%;" title="92%"></div>
+                        <div class="bar" style="height: 85%;" title="85%"></div>
+                        <div class="bar" style="height: 89%;" title="89%"></div>
+                        <div class="bar" style="height: 94%;" title="94%"></div>
+                        <div class="bar" style="height: 91%;" title="91%"></div>
+                        <div class="bar" style="height: 96%;" title="96%"></div>
+                    </div>
+                    <div class="chart-labels">
+                        <div class="chart-label">Jan</div>
+                        <div class="chart-label">Feb</div>
+                        <div class="chart-label">Mar</div>
+                        <div class="chart-label">Apr</div>
+                        <div class="chart-label">May</div>
+                        <div class="chart-label">Jun</div>
+                        <div class="chart-label">Jul</div>
+                        <div class="chart-label">Aug</div>
+                        <div class="chart-label">Sep</div>
+                        <div class="chart-label">Oct</div>
+                        <div class="chart-label">Nov</div>
+                        <div class="chart-label">Dec</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Panel -->
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Recent Activity
+            </h2>
+        </div>
+        <div class="activity-list">
+            <div class="activity-item">
+                <div class="activity-icon">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div class="activity-content">
+                    <p><span class="activity-user">New Student</span> registration completed</p>
+                    <span class="activity-time">10 mins ago</span>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon activity-icon--success">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+                <div class="activity-content">
+                    <p><span class="activity-user">Fee Payment</span> received for Grade 10</p>
+                    <span class="activity-time">1 hour ago</span>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon activity-icon--warning">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="activity-content">
+                    <p><span class="activity-user">System Alert</span> backup completed</p>
+                    <span class="activity-time">3 hours ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduPortal | SMS{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    {% set current_role = session.get('role', 'student') %}
+    {% set display_name = (user.username if user is defined and user else session.get('user', 'User')) %}
+    {% set dashboard_url = url_for('admin') if current_role == 'admin' else url_for('teacher') if current_role == 'teacher' else url_for('student') %}
+
+    <div class="dashboard-layout">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="{{ dashboard_url }}" class="brand-logo">
+                    <span class="brand-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </span>
+                    <span>
+                        <span class="brand-title">EduPortal</span>
+                        <span class="brand-subtitle">{{ current_role }} Portal</span>
+                    </span>
+                </a>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Workspace</div>
+                <a href="{{ dashboard_url }}"
+                    class="nav-item {{ 'active' if request.endpoint in ['student', 'teacher', 'admin'] else '' }}">
+                    <i class="fa-solid fa-border-all"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('assignments') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'assignments' else '' }}">
+                    <i class="fa-solid fa-file-pen"></i>
+                    <span>Assignments</span>
+                </a>
+                <a href="{{ url_for('grades') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'grades' else '' }}">
+                    <i class="fa-solid fa-award"></i>
+                    <span>{{ 'Grading & Reports' if current_role in ['teacher', 'admin'] else 'Grades' }}</span>
+                </a>
+                <a href="{{ url_for('attendance') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'attendance' else '' }}">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Attendance</span>
+                </a>
+
+                <div class="nav-divider"></div>
+                <div class="nav-section-label">Account</div>
+                <a href="{{ url_for('profile') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'profile' else '' }}">
+                    <i class="fa-regular fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="nav-item nav-item--danger">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Open navigation">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="globalSearchInput"
+                            placeholder="{% block search_placeholder %}Search records, subjects...{% endblock %}">
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <span class="role-chip">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        {{ current_role }}
+                    </span>
+                    <a href="{{ url_for('profile') }}" class="user-profile" title="View Profile">
+                        <div class="avatar">{{ display_name[0].upper() if display_name else 'U' }}</div>
+                        <div class="user-profile-meta">
+                            <span class="user-profile-name">{{ display_name }}</span>
+                            <span class="user-profile-role">{{ current_role }}</span>
+                        </div>
+                    </a>
+                </div>
+            </header>
+
+            {% block body_wrapper %}
+            <div class="dashboard-body">
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                    {% set lower_msg = message.lower() %}
+                    {% set is_success = ('success' in lower_msg or 'uploaded' in lower_msg or 'updated' in lower_msg or 'marked' in lower_msg) %}
+                    <div class="flash-alert {{ 'flash-alert--success' if is_success else 'flash-alert--error' }}">
+                        <i class="fa-solid {{ 'fa-circle-check' if is_success else 'fa-circle-exclamation' }}"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+            {% endblock %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,391 +1,164 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assignments | SMS</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .assignments-container {
-            margin-top: 2rem;
-        }
+{% block title %}Assignments | EduPortal SMS{% endblock %}
+{% block search_placeholder %}Search assignments by student or subject...{% endblock %}
 
-        .assignments-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
+{% block content %}
+{% if session.get('role') in ['teacher', 'admin'] %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Assignments</h1>
+        <p class="page-subtitle">Upload PDF coursework and assignment briefs for students.</p>
+    </div>
+</div>
 
-        .term-selector {
-            padding: 0.5rem 1rem;
-            border: 1px solid var(--border-color);
-            border-radius: var(--border-radius);
-            background-color: var(--card-bg);
-            color: var(--text-primary);
-            font-family: inherit;
-        }
-
-        .assignments-table-wrapper {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: var(--border-radius);
-            overflow: hidden;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }
-
-        .assignments-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-
-        .assignments-table th,
-        .assignments-table td {
-            padding: 1.2rem 1rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .assignments-table th {
-            background-color: rgba(0, 0, 0, 0.02);
-            font-weight: 600;
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .assignments-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .assignments-table tbody tr:hover {
-            background-color: rgba(0, 0, 0, 0.01);
-        }
-
-        .assignment-badge {
-            display: inline-block;
-            padding: 0.35rem 0.85rem;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            text-align: center;
-            min-width: 40px;
-        }
-
-        .assignment-a {
-            background-color: rgba(16, 185, 129, 0.1);
-            color: #10b981;
-        }
-
-        .assignment-b {
-            background-color: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
-        }
-
-        .assignment-c {
-            background-color: rgba(245, 158, 11, 0.1);
-            color: #f59e0b;
-        }
-
-        .assignment-f {
-            background-color: rgba(239, 68, 68, 0.1);
-            color: #ef4444;
-        }
-
-        .gpa-card {
-            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(0, 0, 0, 0.03) 100%);
-            border: 1px solid var(--border-color);
-            border-radius: var(--border-radius);
-            padding: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .gpa-circle {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            border: 4px solid var(--text-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-            font-weight: 700;
-            background-color: var(--card-bg);
-        }
-
-        .gpa-info h3 {
-            margin-bottom: 0.5rem;
-            font-size: 1.2rem;
-            color: var(--text-primary);
-        }
-
-        .gpa-info p {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            margin: 0;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-
-        .status-passed {
-            color: #10b981;
-        }
-
-        .status-failed {
-            color: #ef4444;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="dashboard-layout">
-
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <h2><i class="fa-solid fa-graduation-cap"></i> EduPortal</h2>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="{{ url_for('admin') if session.get('role') == 'admin' else url_for('teacher') if session.get('role') == 'teacher' else url_for('student') }}"
-                    class="nav-item">
-                    <i class="fa-solid fa-border-all"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="{{ url_for('assignments') }}" class="nav-item active">
-                    <i class="fa-solid fa-file-pen"></i>
-                    <span>Assignments</span>
-                </a>
-                <a href="{{ url_for('grades') }}" class="nav-item">
-                    <i class="fa-solid fa-award"></i>
-                    <span>Grades</span>
-                </a>
-                <a href="{{ url_for('attendance') }}" class="nav-item">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>Attendance</span>
-                </a>
-                <div style="margin: 2rem 0; border-top: 1px solid var(--border-color);"></div>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Settings</span>
-                </a>
-                <a href="{{ url_for('logout') }}" class="nav-item">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </a>
-            </nav>
-        </aside>
-
-        <!-- Main Content Area -->
-        <main class="main-content">
-
-            <!-- Top Header -->
-            <header class="top-header">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <button class="mobile-toggle" id="mobileToggle">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
-                    <div class="header-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" placeholder="Search assignments...">
-                    </div>
-                </div>
-
-                <div class="header-actions">
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="badge">3</span>
-                    </button>
-                    <a href="{{ url_for('profile') }}" class="user-profile"
-                        style="color: inherit; text-decoration: none;">
-                        <div class="avatar">{{ user.username[0].upper() if user else 'U' }}</div>
-                        <div style="display: none; @media(min-width: 768px) { display: block; }">
-                            <span
-                                style="font-weight: 500; font-size: 0.9rem; display: block; text-transform: capitalize;">{{
-                                user.username if user else 'User' }}</span>
-                            <span
-                                style="font-size: 0.75rem; color: var(--text-secondary); text-transform: capitalize;">{{
-                                user.role if user else 'Student' }}</span>
-                        </div>
-                    </a>
-                </div>
-            </header>
-
-            <!-- Dashboard Body -->
-            <div class="dashboard-body">
-                {% with messages = get_flashed_messages() %}
-                {% if messages %}
-                {% for message in messages %}
-                <div
-                    style="padding: 1rem; margin-bottom: 1.5rem; background-color: rgba(16, 185, 129, 0.1); color: #10b981; border-radius: var(--border-radius); border: 1px solid rgba(16, 185, 129, 0.3);">
-                    {{ message }}
-                </div>
-                {% endfor %}
-                {% endif %}
-                {% endwith %}
-
-                {% if session.get('role') in ['teacher', 'admin'] %}
-                <h1 class="page-title">Upload Assignments</h1>
-
-                <div class="panel"
-                    style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 1.5rem; margin-bottom: 2rem;">
-                    <h2 style="margin-bottom: 1.5rem; font-size: 1.2rem; font-weight: 600;">Upload Assignment Report
-                        (PDF)
-                    </h2>
-                    <form action="{{ url_for('upload_assignment') }}" method="POST" enctype="multipart/form-data"
-                        class="upload-form">
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label
-                                style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem;">Select
-                                Student</label>
-                            <select name="student_username" required class="form-control"
-                                style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--border-radius); background-color: var(--card-bg); color: var(--text-primary); font-family: inherit;">
-                                <option value="">-- Select Student --</option>
-                                {% for s in students %}
-                                <option value="{{ s.username }}">{{ s.username | title }} ({{ s.email }})</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label
-                                style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem;">Subject
-                                / Title</label>
-                            <input type="text" name="subject" required placeholder="e.g. Midterm Physics Report"
-                                class="form-control"
-                                style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--border-radius); background-color: var(--card-bg); color: var(--text-primary); font-family: inherit;">
-                        </div>
-
-                        <div class="form-group" style="margin-bottom: 1.5rem;">
-                            <label
-                                style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem;">PDF
-                                Report</label>
-                            <input type="file" name="assignment_file" accept=".pdf" required class="form-control"
-                                style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--border-radius); background-color: var(--card-bg); color: var(--text-primary); font-family: inherit;">
-                        </div>
-
-                        <button type="submit" class="btn btn-primary"
-                            style="background-color: var(--text-primary); color: var(--card-bg); padding: 0.8rem 1.5rem; border: none; border-radius: var(--border-radius); cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 0.5rem;">
-                            <i class="fa-solid fa-upload"></i> Upload Assignment
-                        </button>
-                    </form>
-                </div>
-
-                <div class="assignments-container">
-                    <div class="assignments-header">
-                        <h2>Recently Uploaded Assignments</h2>
-                    </div>
-                    <div class="assignments-table-wrapper">
-                        <table class="assignments-table">
-                            <thead>
-                                <tr>
-                                    <th>Student</th>
-                                    <th>Subject</th>
-                                    <th>Date</th>
-                                    <th>File Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if uploaded_assignments %}
-                                {% for assignment in uploaded_assignments %}
-                                <tr>
-                                    <td style="font-weight: 500; text-transform: capitalize;">{{
-                                        assignment.student_username
-                                        }}</td>
-                                    <td>{{ assignment.subject }}</td>
-                                    <td>{{ assignment.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
-                                    <td>
-                                        <a href="{{ url_for('view_assignment', file_id=assignment._id) }}"
-                                            target="_blank"
-                                            style="color: var(--text-primary); text-decoration: none; margin-right: 1rem; font-weight: 500;"><i
-                                                class="fa-solid fa-eye"></i> View</a>
-                                        <a href="{{ url_for('download_assignment', file_id=assignment._id) }}"
-                                            style="color: var(--text-primary); text-decoration: none; font-weight: 500;"><i
-                                                class="fa-solid fa-download"></i> Download</a>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                                {% else %}
-                                <tr>
-                                    <td colspan="4"
-                                        style="text-align: center; padding: 2rem; color: var(--text-secondary);">No
-                                        assignments uploaded yet.</td>
-                                </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                {% else %}
-                <h1 class="page-title">Assignments & Reports</h1>
-
-                <div class="assignments-container">
-                    <div class="assignments-header">
-                        <h2>My Assignment Reports</h2>
-                    </div>
-
-                    <div class="assignments-table-wrapper">
-                        <table class="assignments-table">
-                            <thead>
-                                <tr>
-                                    <th>Subject / Title</th>
-                                    <th>Uploaded By</th>
-                                    <th>Upload Date</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if student_assignments %}
-                                {% for assignment in student_assignments %}
-                                <tr>
-                                    <td style="font-weight: 500;">{{ assignment.subject }}</td>
-                                    <td style="text-transform: capitalize;">{{ assignment.teacher_username }}</td>
-                                    <td>{{ assignment.upload_date.strftime('%b %d, %Y') }}</td>
-                                    <td>
-                                        <a href="{{ url_for('view_assignment', file_id=assignment._id) }}"
-                                            target="_blank" class="assignment-badge"
-                                            style="background-color: transparent; color: var(--card-bg); text-decoration: none; margin-right: 0.5rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem;"><i
-                                                class="fa-solid fa-eye"></i> View</a>
-                                        <a href="{{ url_for('download_assignment', file_id=assignment._id) }}"
-                                            class="assignment-badge"
-                                            style="background-color: transparent; border: 1px solid var(--border-color); color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem;"><i
-                                                class="fa-solid fa-download"></i> Download</a>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                                {% else %}
-                                <tr>
-                                    <td colspan="4"
-                                        style="text-align: center; padding: 3rem; color: var(--text-secondary);">
-                                        <i class="fa-solid fa-folder-open"
-                                            style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i><br>
-                                        No assignment reports available yet.
-                                    </td>
-                                </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-
-        </main>
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">
+            <i class="fa-solid fa-file-pen"></i>
+            Upload Assignment (PDF)
+        </h2>
     </div>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-</body>
+    <form action="{{ url_for('upload_assignment') }}" method="POST" enctype="multipart/form-data">
+        <div class="upload-form-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="assign_student">Select Student</label>
+                <select id="assign_student" name="student_username" required class="form-control">
+                    <option value="">-- Select Student --</option>
+                    {% for s in students %}
+                    <option value="{{ s.username }}">{{ s.username | title }} ({{ s.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-</html>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="assign_subject">Subject / Title</label>
+                <input id="assign_subject" type="text" name="subject" required placeholder="e.g. Calculus Problem Set 4"
+                    class="form-control">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="assignment_file">PDF File</label>
+                <input id="assignment_file" type="file" name="assignment_file" accept=".pdf" required
+                    class="form-control file-drop-input">
+            </div>
+        </div>
+
+        <div style="margin-top: 1.25rem;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-upload"></i>
+                Upload Assignment
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="section-card">
+    <div class="section-header">
+        <h2>Recently Uploaded Assignments</h2>
+        <span class="role-chip">{{ uploaded_assignments | length }} File{% if uploaded_assignments | length != 1 %}s{% endif %}</span>
+    </div>
+    <div class="data-table-wrapper">
+        <table class="data-table searchable-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Subject</th>
+                    <th>Upload Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if uploaded_assignments %}
+                {% for assignment in uploaded_assignments %}
+                <tr>
+                    <td style="font-weight: 600; text-transform: capitalize;">{{ assignment.student_username }}</td>
+                    <td>{{ assignment.subject }}</td>
+                    <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ url_for('view_assignment', file_id=assignment._id) }}" target="_blank"
+                                class="action-pill action-pill--view">
+                                <i class="fa-solid fa-eye"></i> View
+                            </a>
+                            <a href="{{ url_for('download_assignment', file_id=assignment._id) }}"
+                                class="action-pill action-pill--download">
+                                <i class="fa-solid fa-download"></i> Download
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        No assignments uploaded yet.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Assignments & Coursework</h1>
+        <p class="page-subtitle">View and download assignment PDFs shared by your instructors.</p>
+    </div>
+</div>
+
+<div class="section-card" style="margin-top: 0;">
+    <div class="section-header">
+        <h2>My Assignment Reports</h2>
+        <span class="role-chip">{{ student_assignments | length }} Assignment{% if student_assignments | length != 1 %}s{% endif %}</span>
+    </div>
+
+    <div class="data-table-wrapper">
+        <table class="data-table searchable-table">
+            <thead>
+                <tr>
+                    <th>Subject / Title</th>
+                    <th>Uploaded By</th>
+                    <th>Upload Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if student_assignments %}
+                {% for assignment in student_assignments %}
+                <tr>
+                    <td style="font-weight: 600;">{{ assignment.subject }}</td>
+                    <td style="text-transform: capitalize;">{{ assignment.teacher_username }}</td>
+                    <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ url_for('view_assignment', file_id=assignment._id) }}" target="_blank"
+                                class="action-pill action-pill--view">
+                                <i class="fa-solid fa-eye"></i> View
+                            </a>
+                            <a href="{{ url_for('download_assignment', file_id=assignment._id) }}"
+                                class="action-pill action-pill--download">
+                                <i class="fa-solid fa-download"></i> Download
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        No assignment reports available yet.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
