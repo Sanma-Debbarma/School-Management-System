@@ -7,8 +7,8 @@
 {% if session.get('role') in ['teacher', 'admin'] %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Assignments</h1>
-        <p class="page-subtitle">Upload PDF coursework and assignment briefs for students.</p>
+        <h1 class="page-title">Admit Card</h1>
+        <p class="page-subtitle">Upload admit card for students.</p>
     </div>
 </div>
 
@@ -16,7 +16,7 @@
     <div class="panel-header">
         <h2 class="panel-title">
             <i class="fa-solid fa-file-pen"></i>
-            Upload Assignment (PDF)
+            Upload Admit Card (PDF)
         </h2>
     </div>
 
@@ -27,15 +27,40 @@
                 <select id="assign_student" name="student_username" required class="form-control">
                     <option value="">-- Select Student --</option>
                     {% for s in students %}
-                    <option value="{{ s.username }}">{{ s.username | title }} ({{ s.email }})</option>
+                    <option value="{{ s.username }}">{{ s.username | title }}</option>
                     {% endfor %}
                 </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
-                <label for="assign_subject">Subject / Title</label>
-                <input id="assign_subject" type="text" name="subject" required placeholder="e.g. Calculus Problem Set 4"
-                    class="form-control">
+                <label for="assign_student">Examination Type</label>
+                <select id="assign_student" name="student_username" required class="form-control">
+                    <option value="">-- Select Examination Type --</option>
+                    {% for s in students %}
+                    <option value="{{ s.examtype }}">Final</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="assign_subject">Class</label>
+                <select id="assign_student" name="student_username" required class="form-control">
+                    <option value="">-- Select Class --</option>
+                    {% for s in students %}
+                    <option value="{{s.class}}">1</option>
+                    <option value="{{s.class}}">2</option>
+                    <option value="{{s.class}}">3</option>
+                    <option value="{{s.class}}">4</option>
+                    <option value="{{s.class}}">5</option>
+                    <option value="{{s.class}}">6</option>
+                    <option value="{{s.class}}">7</option>
+                    <option value="{{s.class}}">8</option>
+                    <option value="{{s.class}}">9</option>
+                    <option value="{{s.class}}">10</option>
+                    <option value="{{s.class}}">11</option>
+                    <option value="{{s.class}}">12</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
@@ -57,14 +82,15 @@
 <div class="section-card">
     <div class="section-header">
         <h2>Recently Uploaded Assignments</h2>
-        <span class="role-chip">{{ uploaded_assignments | length }} File{% if uploaded_assignments | length != 1 %}s{% endif %}</span>
+        <span class="role-chip">{{ uploaded_assignments | length }} File{% if uploaded_assignments | length != 1 %}s{%
+            endif %}</span>
     </div>
     <div class="data-table-wrapper">
         <table class="data-table searchable-table">
             <thead>
                 <tr>
                     <th>Student</th>
-                    <th>Subject</th>
+                    <th>Class</th>
                     <th>Upload Date</th>
                     <th>Actions</th>
                 </tr>
@@ -74,8 +100,9 @@
                 {% for assignment in uploaded_assignments %}
                 <tr>
                     <td style="font-weight: 600; text-transform: capitalize;">{{ assignment.student_username }}</td>
-                    <td>{{ assignment.subject }}</td>
-                    <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ assignment.class }}</td>
+                    <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%Y') }}
+                    </td>
                     <td>
                         <div class="table-actions">
                             <a href="{{ url_for('view_assignment', file_id=assignment._id) }}" target="_blank"
@@ -106,23 +133,24 @@
 {% else %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Assignments & Coursework</h1>
-        <p class="page-subtitle">View and download assignment PDFs shared by your instructors.</p>
+        <h1 class="page-title">Admit Card</h1>
+        <p class="page-subtitle">View and download admit card.</p>
     </div>
 </div>
 
 <div class="section-card" style="margin-top: 0;">
     <div class="section-header">
-        <h2>My Assignment Reports</h2>
-        <span class="role-chip">{{ student_assignments | length }} Assignment{% if student_assignments | length != 1 %}s{% endif %}</span>
+        <h2>My Admit Card</h2>
+        <span class="role-chip">{{ student_assignments | length }} Admit Card{% if student_assignments | length != 1
+            %}s{% endif %}</span>
     </div>
 
     <div class="data-table-wrapper">
         <table class="data-table searchable-table">
             <thead>
                 <tr>
-                    <th>Subject / Title</th>
-                    <th>Uploaded By</th>
+                    <th>Class</th>
+                    <th>Examianation Type</th>
                     <th>Upload Date</th>
                     <th>Actions</th>
                 </tr>
@@ -152,7 +180,7 @@
                 <tr>
                     <td colspan="4" class="empty-state">
                         <i class="fa-solid fa-folder-open"></i>
-                        No assignment reports available yet.
+                        No admit card available yet.
                     </td>
                 </tr>
                 {% endif %}

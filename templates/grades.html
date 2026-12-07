@@ -57,7 +57,8 @@
 <div class="section-card">
     <div class="section-header">
         <h2>Recently Uploaded Grades</h2>
-        <span class="role-chip">{{ uploaded_grades | length }} File{% if uploaded_grades | length != 1 %}s{% endif %}</span>
+        <span class="role-chip">{{ uploaded_grades | length }} File{% if uploaded_grades | length != 1 %}s{% endif
+            %}</span>
     </div>
     <div class="data-table-wrapper">
         <table class="data-table searchable-table">
@@ -106,24 +107,25 @@
 {% else %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Grades & Reports</h1>
-        <p class="page-subtitle">View and download your published academic grade reports.</p>
+        <h1 class="page-title">Results</h1>
+        <p class="page-subtitle">View and download your marksheets.</p>
     </div>
 </div>
 
 <div class="section-card" style="margin-top: 0;">
     <div class="section-header">
-        <h2>My Grade Reports</h2>
-        <span class="role-chip">{{ student_grades | length }} Report{% if student_grades | length != 1 %}s{% endif %}</span>
+        <h2>My Results</h2>
+        <span class="role-chip">{{ student_grades | length }} Report{% if student_grades | length != 1 %}s{% endif
+            %}</span>
     </div>
 
     <div class="data-table-wrapper">
         <table class="data-table searchable-table">
             <thead>
                 <tr>
-                    <th>Subject / Title</th>
-                    <th>Uploaded By</th>
-                    <th>Upload Date</th>
+                    <th>Class</th>
+                    <th>Grade Type</th>
+                    <th>Exam Year</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -152,7 +154,7 @@
                 <tr>
                     <td colspan="4" class="empty-state">
                         <i class="fa-solid fa-folder-open"></i>
-                        No grade reports available yet.
+                        No marksheets available yet.
                     </td>
                 </tr>
                 {% endif %}

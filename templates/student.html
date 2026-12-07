@@ -5,52 +5,47 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Welcome back, {{ (user.username | title) if user else 'Student' }}</h1>
-        <p class="page-subtitle">Track your attendance, grade reports, and upcoming coursework.</p>
+        <h1 class="page-title">Welcome, {{ (user.username | title) if user else 'Student' }}</h1>
+        <p class="page-subtitle">Track your attendance, grade reports, and admit card.</p>
     </div>
-    <a href="{{ url_for('attendance') }}" class="btn btn-soft">
-        <i class="fa-solid fa-calendar-check"></i>
-        View Full Attendance
-    </a>
 </div>
 
 <!-- Stats Grid -->
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-title">Attendance Rate</span>
+            <span class="stat-title">Attendance</span>
             <div class="stat-icon stat-icon--success">
                 <i class="fa-solid fa-check-to-slot"></i>
             </div>
         </div>
-        <div class="stat-value">{{ attendance_percentage }}%</div>
+        <div class="stat-value">Attendance</div>
         <div class="stat-trend trend-positive">
-            <i class="fa-solid fa-circle-check"></i>
-            Based on {{ total_classes }} record{% if total_classes != 1 %}s{% endif %}
+            <a href="{{ url_for('attendance') }}">View Your Attendance &rarr;</a>
         </div>
     </div>
 
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-title">Assignments</span>
+            <span class="stat-title">Admit Card</span>
             <div class="stat-icon">
                 <i class="fa-solid fa-file-pen"></i>
             </div>
         </div>
-        <div class="stat-value">Portal</div>
+        <div class="stat-value">Admit Card</div>
         <div class="stat-trend trend-neutral">
-            <a href="{{ url_for('assignments') }}">Open assignment reports &rarr;</a>
+            <a href="{{ url_for('assignments') }}">Open Admit Card &rarr;</a>
         </div>
     </div>
 
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-title">Grade Reports</span>
+            <span class="stat-title">Grade Card</span>
             <div class="stat-icon stat-icon--warning">
                 <i class="fa-solid fa-award"></i>
             </div>
         </div>
-        <div class="stat-value">PDF</div>
+        <div class="stat-value">Results</div>
         <div class="stat-trend trend-neutral">
             <a href="{{ url_for('grades') }}">View & download marksheets &rarr;</a>
         </div>
@@ -64,7 +59,7 @@
         <div class="panel-header">
             <h2 class="panel-title">
                 <i class="fa-solid fa-chart-column"></i>
-                Monthly Attendance
+                Yearly Attendance
             </h2>
             <span class="role-chip">Jan – Dec</span>
         </div>
