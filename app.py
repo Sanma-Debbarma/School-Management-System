@@ -16,12 +16,26 @@ bcrypt = Bcrypt(app)
 
 
 # MongoDB Connection
-mongo_uri = os.getenv("MONGO_URL")
 
-if not mongo_uri:
-    raise ValueError("MONGO_URL not found in .env file")
+USE_MOCK_DB = os.getenv("USE_MOCK_DB", "false").lower() == "true"
 
-client = MongoClient(mongo_uri, serverSelectionTimeoutMS=5000)
+if USE_MOCK_DB:
+    import mongomock
+    client = mongomock.MongoClient()
+    print("Mock Database Connected")
+
+else:
+    mongo_uri = os.getenv("MONGO_URL")
+
+    if not mongo_uri:
+        raise ValueError("MONGO_URL not found in .env file")
+
+    client = MongoClient(
+        mongo_uri,
+        serverSelectionTimeoutMS=5000
+    )
+    print("MongoDB Atlas Connected")
+
 
 db = client["school_MS"]
 
@@ -462,5 +476,3 @@ def logout():
 
 if __name__ == '__main__':
     app.run(debug=True, use_reloader=False)
-
-print"hello"
