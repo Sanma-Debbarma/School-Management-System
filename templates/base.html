@@ -47,16 +47,30 @@
                     <i class="fa-solid fa-file-pen"></i>
                     <span>Assignments</span>
                 </a>
-                <a href="{{ url_for('grades') }}"
-                    class="nav-item {{ 'active' if request.endpoint == 'grades' else '' }}">
-                    <i class="fa-solid fa-award"></i>
-                    <span>{{ 'Grading & Reports' if current_role in ['teacher', 'admin'] else 'Grades' }}</span>
-                </a>
                 <a href="{{ url_for('attendance') }}"
                     class="nav-item {{ 'active' if request.endpoint == 'attendance' else '' }}">
                     <i class="fa-solid fa-calendar-check"></i>
                     <span>Attendance</span>
                 </a>
+                <details class="nav-group" {{ 'open' if request.endpoint in ['assignments', 'grades'] else '' }}>
+                    <summary class="nav-item nav-group-toggle {{ 'active' if request.endpoint in ['assignments', 'grades'] else '' }}">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <span>Examination</span>
+                        <i class="fa-solid fa-chevron-down nav-group-chevron"></i>
+                    </summary>
+                    <div class="nav-submenu">
+                        <a href="{{ url_for('assignments') }}"
+                            class="nav-subitem {{ 'active' if request.endpoint == 'assignments' else '' }}">
+                            <i class="fa-solid fa-id-card"></i>
+                            <span>Hall Admit Card</span>
+                        </a>
+                        <a href="{{ url_for('grades') }}"
+                            class="nav-subitem {{ 'active' if request.endpoint == 'grades' else '' }}">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>Grade Card/Result</span>
+                        </a>
+                    </div>
+                </details>
                 {% if current_role == 'teacher' %}
                 <div class="nav-divider"></div>
                 <div class="nav-section-label">Teaching</div>
@@ -69,29 +83,6 @@
                     class="nav-item {{ 'active' if request.endpoint in ['teacher_homework', 'delete_homework', 'homework_feedback'] else '' }}">
                     <i class="fa-solid fa-book-open"></i>
                     <span>Homework</span>
-                </a>
-                <a href="{{ url_for('teacher_performance') }}"
-                    class="nav-item {{ 'active' if request.endpoint == 'teacher_performance' else '' }}">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <span>Performance</span>
-                </a>
-                <a href="{{ url_for('teacher_substitutes') }}"
-                    class="nav-item {{ 'active' if request.endpoint == 'teacher_substitutes' else '' }}">
-                    <i class="fa-solid fa-user-clock"></i>
-                    <span>Substitute Classes</span>
-                </a>
-                <a href="{{ url_for('teacher_lesson_planner') }}"
-                    class="nav-item {{ 'active' if request.endpoint in ['teacher_lesson_planner', 'edit_lesson_plan', 'delete_lesson_plan'] else '' }}">
-                    <i class="fa-solid fa-calendar-plus"></i>
-                    <span>Lesson Planner</span>
-                </a>
-                <a href="{{ url_for('teacher_notifications') }}"
-                    class="nav-item {{ 'active' if 'notification' in request.endpoint else '' }}">
-                    <i class="fa-solid fa-bell"></i>
-                    <span>Notifications</span>
-                    {% if teacher_unread_count %}
-                    <span class="nav-counter">{{ teacher_unread_count }}</span>
-                    {% endif %}
                 </a>
                 {% elif current_role == 'admin' %}
                 <div class="nav-divider"></div>

@@ -988,14 +988,24 @@ def upload_assignment():
         return redirect(url_for('assignments'))
     
     file = request.files['assignment_file']
-    student_username = request.form.get('student_username')
-    subject = request.form.get('subject')
+    student_username = request.form.get('student_username', '').strip()
+    exam_type = request.form.get('exam_type', '').strip()
+    class_name = request.form.get('class_name', '').strip()
 
     if file.filename == '':
         flash('No selected file')
         return redirect(url_for('assignments'))
-        
-    if file and file.filename.endswith('.pdf'):
+
+    if not student_username or not exam_type or not class_name:
+        flash('Select a student and enter the examination type and class.')
+        return redirect(url_for('assignments'))
+
+    student = users.find_one({"username": student_username, "role": "student"})
+    if not student:
+        flash('Selected student was not found.')
+        return redirect(url_for('assignments'))
+
+    if file.filename.lower().endswith('.pdf'):
         filename = secure_filename(file.filename)
         unique_filename = f"assignment_{datetime.now().strftime('%Y%m%d%H%M%S')}_{filename}"
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)
@@ -1004,7 +1014,9 @@ def upload_assignment():
         assignments_collection.insert_one({
             "teacher_username": session["user"],
             "student_username": student_username,
-            "subject": subject,
+            "subject": exam_type,
+            "exam_type": exam_type,
+            "class_name": class_name,
             "filename": unique_filename,
             "original_filename": filename,
             "upload_date": datetime.now()

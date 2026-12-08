@@ -515,6 +515,61 @@ a:hover {
     color: var(--danger-text);
 }
 
+.nav-group {
+    margin-bottom: 0.25rem;
+}
+
+.nav-group-toggle {
+    cursor: pointer;
+    list-style: none;
+}
+
+.nav-group-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.nav-group-chevron {
+    width: auto !important;
+    margin-left: auto;
+    font-size: 0.75rem !important;
+    transition: transform var(--transition-fast);
+}
+
+.nav-group[open] .nav-group-chevron {
+    transform: rotate(180deg);
+}
+
+.nav-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0 0 0.35rem 1.1rem;
+    padding-left: 0.65rem;
+    border-left: 1px solid var(--border-color);
+}
+
+.nav-subitem {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    transition: all var(--transition-fast);
+}
+
+.nav-subitem i {
+    width: 18px;
+    text-align: center;
+}
+
+.nav-subitem:hover,
+.nav-subitem.active {
+    background-color: var(--surface-muted);
+    color: var(--primary-color);
+}
+
 .sidebar-footer {
     padding: 0.9rem;
     border-top: 1px solid var(--border-color);

@@ -44,12 +44,11 @@
             <span class="stat-title">Total Students</span>
             <span class="stat-icon stat-icon--success"><i class="fa-solid fa-users"></i></span>
         </div>
-        <div class="stat-value">{{ dashboard.total_students if dashboard else 145 }}</div>
+        <div class="stat-value">{{ dashboard.total_students if dashboard else 0 }}</div>
         <div class="stat-trend trend-positive">
-            
-            Review student list -->
-          
-    
+            <a href="{{ url_for('attendance') }}" class="stat-link">
+                Review student list <i class="fa-solid fa-arrow-right"></i>
+            </a>
         </div>
     </div>
 

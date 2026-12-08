@@ -7,8 +7,8 @@
 {% if session.get('role') in ['teacher', 'admin'] %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Admit Card</h1>
-        <p class="page-subtitle">Upload admit card for students.</p>
+        <h1 class="page-title">Hall Admit Card</h1>
+        <p class="page-subtitle">Upload and manage examination admit cards for students.</p>
     </div>
 </div>
 
@@ -16,7 +16,7 @@
     <div class="panel-header">
         <h2 class="panel-title">
             <i class="fa-solid fa-file-pen"></i>
-            Upload Admit Card (PDF)
+            Upload Hall Admit Card (PDF)
         </h2>
     </div>
 
@@ -33,34 +33,15 @@
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
-                <label for="assign_student">Examination Type</label>
-                <select id="assign_student" name="student_username" required class="form-control">
-                    <option value="">-- Select Examination Type --</option>
-                    {% for s in students %}
-                    <option value="{{ s.examtype }}">Final</option>
-                    {% endfor %}
-                </select>
+                <label for="exam_type">Examination Type</label>
+                <input id="exam_type" type="text" name="exam_type" maxlength="80" required
+                    placeholder="e.g. Final Examination" class="form-control">
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
-                <label for="assign_subject">Class</label>
-                <select id="assign_student" name="student_username" required class="form-control">
-                    <option value="">-- Select Class --</option>
-                    {% for s in students %}
-                    <option value="{{s.class}}">1</option>
-                    <option value="{{s.class}}">2</option>
-                    <option value="{{s.class}}">3</option>
-                    <option value="{{s.class}}">4</option>
-                    <option value="{{s.class}}">5</option>
-                    <option value="{{s.class}}">6</option>
-                    <option value="{{s.class}}">7</option>
-                    <option value="{{s.class}}">8</option>
-                    <option value="{{s.class}}">9</option>
-                    <option value="{{s.class}}">10</option>
-                    <option value="{{s.class}}">11</option>
-                    <option value="{{s.class}}">12</option>
-                    {% endfor %}
-                </select>
+                <label for="class_name">Class</label>
+                <input id="class_name" type="text" name="class_name" maxlength="40" required
+                    placeholder="e.g. Grade 10" class="form-control">
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
@@ -73,7 +54,7 @@
         <div style="margin-top: 1.25rem;">
             <button type="submit" class="btn btn-primary">
                 <i class="fa-solid fa-upload"></i>
-                Upload Assignment
+                Upload Admit Card
             </button>
         </div>
     </form>
@@ -91,6 +72,7 @@
                 <tr>
                     <th>Student</th>
                     <th>Class</th>
+                    <th>Examination Type</th>
                     <th>Upload Date</th>
                     <th>Actions</th>
                 </tr>
@@ -100,7 +82,8 @@
                 {% for assignment in uploaded_assignments %}
                 <tr>
                     <td style="font-weight: 600; text-transform: capitalize;">{{ assignment.student_username }}</td>
-                    <td>{{ assignment.class }}</td>
+                    <td>{{ assignment.class_name | default(assignment.subject, true) }}</td>
+                    <td>{{ assignment.exam_type | default('Hall Admit Card', true) }}</td>
                     <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%Y') }}
                     </td>
                     <td>
@@ -119,7 +102,7 @@
                 {% endfor %}
                 {% else %}
                 <tr>
-                    <td colspan="4" class="empty-state">
+                    <td colspan="5" class="empty-state">
                         <i class="fa-solid fa-folder-open"></i>
                         No assignments uploaded yet.
                     </td>
@@ -133,7 +116,7 @@
 {% else %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Admit Card</h1>
+        <h1 class="page-title">Hall Admit Card</h1>
         <p class="page-subtitle">View and download admit card.</p>
     </div>
 </div>
@@ -150,7 +133,7 @@
             <thead>
                 <tr>
                     <th>Class</th>
-                    <th>Examianation Type</th>
+                    <th>Examination Type</th>
                     <th>Upload Date</th>
                     <th>Actions</th>
                 </tr>
@@ -159,8 +142,8 @@
                 {% if student_assignments %}
                 {% for assignment in student_assignments %}
                 <tr>
-                    <td style="font-weight: 600;">{{ assignment.subject }}</td>
-                    <td style="text-transform: capitalize;">{{ assignment.teacher_username }}</td>
+                    <td style="font-weight: 600;">{{ assignment.class_name | default(assignment.subject, true) }}</td>
+                    <td>{{ assignment.exam_type | default('Hall Admit Card', true) }}</td>
                     <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%b %d, %Y') }}</td>
                     <td>
                         <div class="table-actions">
