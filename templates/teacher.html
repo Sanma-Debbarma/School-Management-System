@@ -46,7 +46,7 @@
         </div>
         <div class="stat-value">{{ dashboard.total_students if dashboard else 0 }}</div>
         <div class="stat-trend trend-positive">
-            <a href="{{ url_for('attendance') }}" class="stat-link">
+            <a href="{{ url_for('teacher_students') }}" class="stat-link">
                 Review student list <i class="fa-solid fa-arrow-right"></i>
             </a>
         </div>
@@ -64,6 +64,32 @@
         </div>
     </div>
 </div>
+
+<section class="panel standard-overview" aria-labelledby="standardOverviewTitle">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title" id="standardOverviewTitle">
+                <i class="fa-solid fa-school"></i>
+                Students by Standard
+            </h2>
+            <p class="standard-overview-subtitle">Select a standard to open its student list.</p>
+        </div>
+        <a href="{{ url_for('teacher_students') }}" class="panel-link">View student list</a>
+    </div>
+    {% if not dashboard.total_students %}
+    <p class="standard-overview-empty">
+        No student accounts are registered yet. Register students and choose their standard from 1 to 12 to see class counts here.
+    </p>
+    {% endif %}
+    <div class="standard-count-grid">
+        {% for standard in range(1, 13) %}
+        <a class="standard-count-card" href="{{ url_for('teacher_students', standard=standard) }}">
+            <span>Standard {{ standard }}</span>
+            <strong>{{ dashboard.standard_counts[standard|string] }}</strong>
+        </a>
+        {% endfor %}
+    </div>
+</section>
 
 <div class="teacher-dashboard-grid">
     <div class="panel teacher-side-panel">

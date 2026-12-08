@@ -61,6 +61,16 @@
                     </div>
                 </div>
 
+                <div class="form-group" id="standardField">
+                    <label for="standard">Standard</label>
+                    <select id="standard" name="standard" class="form-input" required>
+                        <option value="">Choose a standard</option>
+                        {% for standard in range(1, 13) %}
+                        <option value="{{ standard }}">Standard {{ standard }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
                 <div class="form-grid-2">
                     <div class="form-group">
                         <label for="email">Email Address</label>
@@ -104,6 +114,21 @@
         </div>
     </div>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        const roleSelect = document.getElementById('role');
+        const standardField = document.getElementById('standardField');
+        const standardSelect = document.getElementById('standard');
+
+        function updateStandardField() {
+            const isStudent = roleSelect.value === 'student';
+            standardField.hidden = !isStudent;
+            standardSelect.required = isStudent;
+            standardSelect.disabled = !isStudent;
+        }
+
+        roleSelect.addEventListener('change', updateStandardField);
+        updateStandardField();
+    </script>
 </body>
 
 </html>

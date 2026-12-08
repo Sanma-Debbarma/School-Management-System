@@ -16,20 +16,13 @@ bcrypt = Bcrypt(app)
 
 
 # MongoDB Connection
-<<<<<<< HEAD
-USE_MOCK_DB = os.getenv("USE_MOCK_DB", "false").lower() == "true"
-
-=======
 
 USE_MOCK_DB = os.getenv("USE_MOCK_DB", "false").lower() == "true"
 
->>>>>>> origin/main
 if USE_MOCK_DB:
     import mongomock
     client = mongomock.MongoClient()
     print("Mock Database Connected")
-<<<<<<< HEAD
-
 else:
     mongo_uri = os.getenv("MONGO_URL")
 
@@ -41,21 +34,6 @@ else:
         serverSelectionTimeoutMS=5000
     )
     print("MongoDB Atlas Connected")
-=======
-
-else:
-    mongo_uri = os.getenv("MONGO_URL")
-
-    if not mongo_uri:
-        raise ValueError("MONGO_URL not found in .env file")
-
-    client = MongoClient(
-        mongo_uri,
-        serverSelectionTimeoutMS=5000
-    )
-    print("MongoDB Atlas Connected")
-
->>>>>>> origin/main
 
 db = client["school_MS"]
 
@@ -163,14 +141,31 @@ def login():
 @app.route('/register', methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        username = request.form.get("username").strip()
-        role = request.form.get("role")
-        gender = request.form.get("gender")
-        email = request.form.get("email").strip()
-        password = request.form.get("password")
-        phone = request.form.get("phone")
+        username = (request.form.get("username") or "").strip()
+        role = (request.form.get("role") or "").strip()
+        gender = (request.form.get("gender") or "").strip()
+        email = (request.form.get("email") or "").strip()
+        password = request.form.get("password") or ""
+        phone = (request.form.get("phone") or "").strip()
+        standard = request.form.get("standard", "").strip()
 
         error = False
+
+        if not username:
+            flash("Username is required.")
+            error = True
+
+        if role not in ["student", "teacher", "admin"]:
+            flash("Invalid role.")
+            error = True
+
+        if role == "student" and standard not in {str(value) for value in range(1, 13)}:
+            flash("Select a standard from 1 to 12.")
+            error = True
+
+        if gender not in ["male", "female"]:
+            flash("Invalid gender.")
+            error = True
 
         if "@" not in email or "." not in email:
             flash("Invalid email address.")
@@ -180,7 +175,7 @@ def register():
             flash("Password must be at least 8 characters long.")
             error = True
 
-        if len(phone) != 10:
+        if len(phone) != 10 or not phone.isdigit():
             flash("Phone number must be 10 digits long.")
             error = True
 
@@ -209,6 +204,8 @@ def register():
             "password": hashed_password,
             "phone": phone
         }
+        if role == "student":
+            data["standard"] = int(standard)
 
         users.insert_one(data)
         flash("Registration successful!")
@@ -273,7 +270,17 @@ def teacher():
     if "user" not in session or session.get("role") != "teacher":
         return redirect (url_for("login"))
     user_data = users.find_one({"username": session["user"]})
-    total_students = users.count_documents({"role": "student"})
+    student_accounts = list(users.find({"role": "student"}, {"standard": 1}))
+    total_students = len(student_accounts)
+    standard_counts = {str(standard): 0 for standard in range(1, 13)}
+    standard_counts["unassigned"] = 0
+    for student in student_accounts:
+        standard = str(student.get("standard", ""))
+        if standard in standard_counts and standard != "unassigned":
+            standard_counts[standard] += 1
+        else:
+            standard_counts["unassigned"] += 1
+
     pending_grading = grades_collection.count_documents({"teacher_username": session["user"], "status": "pending"})
     if pending_grading == 0:
         pending_grading = assignments_collection.count_documents({"teacher_username": session["user"]})
@@ -342,6 +349,7 @@ def teacher():
 
     dashboard_data = {
         "total_students": total_students,
+        "standard_counts": standard_counts,
         "pending_grading": pending_grading,
         "attendance_percentage": attendance_percentage,
         "today_marked": len(today_attendance),
@@ -358,6 +366,72 @@ def teacher():
         "date": today.strftime("%A, %d %B"),
     }
     return render_template('teacher.html', user=user_data, dashboard=dashboard_data)
+
+
+@app.route('/teacher/students')
+def teacher_students():
+    if not require_teacher():
+        return redirect(url_for("login"))
+
+    all_students = list(users.find({"role": "student"}).sort("username", 1))
+    standard_options = [str(value) for value in range(1, 13)]
+    selected_standard = request.args.get("standard", "all")
+    if selected_standard not in ["all", "unassigned"] + standard_options:
+        selected_standard = "all"
+
+    standard_counts = {value: 0 for value in standard_options}
+    standard_counts["unassigned"] = 0
+    for student in all_students:
+        standard = str(student.get("standard", ""))
+        if standard in standard_counts and standard != "unassigned":
+            standard_counts[standard] += 1
+        else:
+            standard_counts["unassigned"] += 1
+
+    if selected_standard == "all":
+        students = all_students
+    elif selected_standard == "unassigned":
+        students = [student for student in all_students if str(student.get("standard", "")) not in standard_options]
+    else:
+        students = [student for student in all_students if str(student.get("standard", "")) == selected_standard]
+
+    student_usernames = [student["username"] for student in students]
+    attendance_by_student = {
+        username: {"total": 0, "attended": 0}
+        for username in student_usernames
+    }
+
+    if student_usernames:
+        attendance_records = attendance_collection.find({
+            "student_username": {"$in": student_usernames}
+        })
+        for record in attendance_records:
+            student_attendance = attendance_by_student.get(record.get("student_username"))
+            if student_attendance is None:
+                continue
+            student_attendance["total"] += 1
+            if record.get("status") in ["Present", "Late"]:
+                student_attendance["attended"] += 1
+
+    for student in students:
+        attendance = attendance_by_student[student["username"]]
+        attendance["percentage"] = (
+            round(attendance["attended"] / attendance["total"] * 100)
+            if attendance["total"] else None
+        )
+        student["attendance_summary"] = attendance
+
+    user_data = users.find_one({"username": session["user"]})
+    return render_template(
+        'teacher_students.html',
+        user=user_data,
+        students=students,
+        attendance_record_count=sum(item["total"] for item in attendance_by_student.values()),
+        total_student_count=len(all_students),
+        selected_standard=selected_standard,
+        standard_counts=standard_counts
+    )
+
 
 # ---------------------------------------------------------------------------
 # Teacher modules
@@ -876,9 +950,9 @@ def edit_profile():
     if "user" not in session:
         return redirect(url_for("login"))
 
-    email = request.form.get("email").strip()
-    phone = request.form.get("phone").strip()
-    gender = request.form.get("gender")
+    email = (request.form.get("email") or "").strip()
+    phone = (request.form.get("phone") or "").strip()
+    gender = (request.form.get("gender") or "").strip()
 
     error = False
 
@@ -1155,8 +1229,4 @@ def logout():
     return redirect(url_for('login'))
 
 if __name__ == '__main__':
-<<<<<<< HEAD
     app.run(debug=True, use_reloader=False)
-=======
-    app.run(debug=True, use_reloader=False)
->>>>>>> origin/main

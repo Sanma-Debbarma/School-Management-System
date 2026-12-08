@@ -1110,6 +1110,53 @@ a:hover {
     gap: 1.5rem;
 }
 
+.standard-overview {
+    margin-bottom: 1.5rem;
+}
+
+.standard-overview-subtitle {
+    margin-top: 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+.standard-count-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.75rem;
+}
+
+.standard-count-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    color: var(--text-primary);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.standard-count-card:hover {
+    color: var(--primary-color);
+    background: var(--primary-soft);
+    border-color: var(--primary-color);
+}
+
+.standard-count-card strong {
+    color: var(--primary-color);
+    font-size: 1.15rem;
+}
+
+.standard-overview-empty {
+    padding: 1rem;
+    color: var(--text-secondary);
+    background: var(--surface-subtle);
+    border-radius: var(--radius-md);
+}
+
 .teacher-side-panel {
     min-width: 0;
 }
