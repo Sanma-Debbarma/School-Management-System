@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Notifications | EduPortal SMS{% endblock %}
+{% block search_placeholder %}Search notifications...{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Notifications</h1><p class="page-subtitle">Stay informed about announcements, assignments, and deadlines.</p></div>
+    {% if unread_count %}
+    <form method="POST" action="{{ url_for('mark_notifications_read') }}"><button type="submit" class="btn btn-outline"><i class="fa-solid fa-check-double"></i> Mark all read</button></form>
+    {% endif %}
+</div>
+
+<div class="notification-toolbar">
+    <a href="{{ url_for('teacher_notifications', filter='all') }}" class="filter-chip {{ 'active' if filter_name == 'all' else '' }}">All</a>
+    <a href="{{ url_for('teacher_notifications', filter='unread') }}" class="filter-chip {{ 'active' if filter_name == 'unread' else '' }}">Unread <span>{{ unread_count }}</span></a>
+</div>
+
+<div class="notification-list-panel panel">
+    {% for notification in notifications %}
+    <div class="notification-row {{ 'notification-row--unread' if not notification.read else '' }}">
+        <span class="notification-type-icon"><i class="fa-solid {{ 'fa-user-clock' if notification.type == 'substitute' else 'fa-bell' }}"></i></span>
+        <div class="notification-row-content">
+            <strong>{{ notification.title }}</strong>
+            <p>{{ notification.message }}</p>
+            <small>{{ notification.created_at.strftime('%b %d, %Y · %I:%M %p') if notification.created_at else '' }}</small>
+        </div>
+        <div class="notification-row-actions">
+            {% if not notification.read %}
+            <form method="POST" action="{{ url_for('mark_notification_read', notification_id=notification._id) }}"><button type="submit" class="action-pill action-pill--view"><i class="fa-solid fa-check"></i> Read</button></form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('delete_notification', notification_id=notification._id) }}" onsubmit="return confirm('Delete this notification?');"><button type="submit" class="action-pill action-pill--danger"><i class="fa-solid fa-trash"></i></button></form>
+        </div>
+    </div>
+    {% else %}
+    <div class="notification-empty-state"><i class="fa-solid fa-bell-slash"></i><strong>No notifications found</strong><span>You are all caught up.</span></div>
+    {% endfor %}
+</div>
+{% endblock %}

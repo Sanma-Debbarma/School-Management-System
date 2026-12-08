@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Performance Analytics | EduPortal SMS{% endblock %}
+{% block search_placeholder %}Search students or subjects...{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div><h1 class="page-title">Student Performance Analytics</h1><p class="page-subtitle">Track academic results, attendance, and students needing support.</p></div>
+</div>
+
+<div class="module-layout">
+    <div class="panel module-form-panel">
+        <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-square-plus"></i> Add Performance Record</h2></div>
+        <form method="POST" action="{{ url_for('teacher_performance') }}" class="module-form">
+            <div class="form-group"><label>Student</label><select name="student_username" class="form-control" required><option value="">Select student</option>{% for student in students %}<option value="{{ student.username }}">{{ student.username|title }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label>Subject</label><input name="subject" class="form-control" maxlength="80" required></div>
+            <div class="module-form-grid">
+                <div class="form-group"><label>Marks</label><input name="marks" type="number" step="0.01" min="0" class="form-control" required></div>
+                <div class="form-group"><label>Maximum marks</label><input name="max_marks" type="number" step="0.01" min="0.01" class="form-control" required></div>
+            </div>
+            <div class="form-group"><label>Term / Exam</label><input name="term" class="form-control" maxlength="80" required></div>
+            <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-floppy-disk"></i> Save Record</button>
+        </form>
+    </div>
+
+    <div class="panel performance-charts-panel">
+        <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-chart-column"></i> Subject-wise Performance</h2></div>
+        <canvas id="subjectPerformanceChart" height="190"></canvas>
+    </div>
+</div>
+
+<div class="analytics-grid">
+    {% for item in analytics %}
+    <div class="stat-card analytics-student-card {{ 'needs-support' if item.support_needed else '' }}">
+        <div class="stat-header"><span class="stat-title">{{ item.student_username|title }}</span><span class="stat-icon {{ 'stat-icon--warning' if item.support_needed else 'stat-icon--success' }}"><i class="fa-solid {{ 'fa-circle-exclamation' if item.support_needed else 'fa-circle-check' }}"></i></span></div>
+        <div class="stat-value">{{ item.average }}%</div>
+        <div class="stat-trend trend-neutral"><span>Attendance: {{ item.attendance }}%</span>{% if item.support_needed %}<span class="support-label">Needs support</span>{% endif %}</div>
+    </div>
+    {% else %}
+    <div class="panel analytics-empty"><i class="fa-solid fa-chart-simple"></i><span>Add performance records to generate analytics.</span></div>
+    {% endfor %}
+</div>
+
+<div class="teacher-dashboard-grid analytics-bottom-grid">
+    <div class="panel">
+        <div class="panel-header"><h2 class="panel-title"><i class="fa-solid fa-chart-line"></i> Student Average Comparison</h2></div>
+        <canvas id="studentPerformanceChart" height="210"></canvas>
+    </div>
+    <div class="section-card">
+        <div class="section-header"><h2>Recent Records</h2><span class="role-chip">{{ records|length }} Records</span></div>
+        <div class="data-table-wrapper">
+            <table class="data-table searchable-table">
+                <thead><tr><th>Student</th><th>Subject</th><th>Marks</th><th>Percentage</th></tr></thead>
+                <tbody>
+                {% for record in records[:10] %}
+                <tr><td><strong>{{ record.student_username|title }}</strong></td><td>{{ record.subject }}</td><td>{{ record.marks }}/{{ record.max_marks }}</td><td><span class="status-badge {{ 'status-present' if record.percentage >= 50 else 'status-absent' }}">{{ record.percentage }}%</span></td></tr>
+                {% else %}
+                <tr><td colspan="4" class="empty-state"><i class="fa-solid fa-chart-simple"></i>No performance records.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
+    const subjectLabels = {{ subject_labels|tojson }};
+    const subjectValues = {{ subject_percentages|tojson }};
+    const studentLabels = {{ student_labels|tojson }};
+    const studentValues = {{ student_percentages|tojson }};
+    new Chart(document.getElementById('subjectPerformanceChart'), {
+        type: 'bar',
+        data: { labels: subjectLabels, datasets: [{ label: 'Average %', data: subjectValues, backgroundColor: '#4F46E5', borderRadius: 6 }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+    });
+    new Chart(document.getElementById('studentPerformanceChart'), {
+        type: 'line',
+        data: { labels: studentLabels, datasets: [{ label: 'Average %', data: studentValues, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,.12)', fill: true, tension: 0.35 }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+});
+</script>
+{% endblock %}

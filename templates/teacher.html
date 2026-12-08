@@ -4,140 +4,132 @@
 {% block search_placeholder %}Search students, assignments...{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header teacher-page-header">
     <div>
-        <h1 class="page-title">Teacher Overview</h1>
-        <p class="page-subtitle">Manage class attendance, upload assignments, and publish student grades.</p>
+        <p class="teacher-eyebrow"><span></span> {{ dashboard.date if dashboard else 'Today' }}</p>
+        <h1 class="page-title">Welcome, {{ (user.username | title) if user else 'Teacher' }}</h1>
+        <p class="page-subtitle">Here is what is happening with your classes today.</p>
     </div>
-    <div class="table-actions">
-        <a href="{{ url_for('attendance') }}" class="btn btn-outline">
-            <i class="fa-solid fa-calendar-check"></i>
-            Mark Attendance
-        </a>
-        <a href="{{ url_for('grades') }}" class="btn btn-primary">
-            <i class="fa-solid fa-upload"></i>
-            Upload Grades
-        </a>
+    
     </div>
 </div>
 
-<!-- Stats Grid -->
-<div class="stats-grid">
-    <div class="stat-card">
+<div class="stats-grid teacher-stats-grid">
+    <div class="stat-card teacher-stat-card">
         <div class="stat-header">
-            <span class="stat-title">Classes Today</span>
-            <div class="stat-icon">
-                <i class="fa-solid fa-person-chalkboard"></i>
-            </div>
+            <span class="stat-title">Attendance</span>
+            <span class="stat-icon stat-icon--primary"><i class="fa-solid fa-chalkboard-user"></i></span>
         </div>
-        <div class="stat-value">4</div>
+        <div class="stat-value">Attendance</div>
         <div class="stat-trend trend-positive">
-            <i class="fa-solid fa-arrow-up"></i>
-            Next class in 30m
+          
+            <a href="{{ url_for('attendance') }}" class="stat-link">Mark attendance --></a>
         </div>
     </div>
 
-    <div class="stat-card">
+    <div class="stat-card teacher-stat-card">
         <div class="stat-header">
-            <span class="stat-title">Pending Grading</span>
-            <div class="stat-icon stat-icon--warning">
-                <i class="fa-solid fa-pen-nib"></i>
-            </div>
+            <span class="stat-title">Add Grade</span>
+            <span class="stat-icon stat-icon--warning"><i class="fa-solid fa-pen-nib"></i></span>
         </div>
-        <div class="stat-value">28</div>
-        <div class="stat-trend trend-negative">
-            <i class="fa-solid fa-clock"></i>
-            Review uploaded papers
+        <div class="stat-value">Add Results </div>
+        <div class="stat-trend trend-warning">
+            
+            <a href="{{ url_for('grades') }}" class="stat-link">Review grades --></a>
         </div>
     </div>
 
-    <div class="stat-card">
+    <div class="stat-card teacher-stat-card">
         <div class="stat-header">
             <span class="stat-title">Total Students</span>
-            <div class="stat-icon stat-icon--success">
-                <i class="fa-solid fa-users"></i>
-            </div>
+            <span class="stat-icon stat-icon--success"><i class="fa-solid fa-users"></i></span>
         </div>
-        <div class="stat-value">145</div>
-        <div class="stat-trend trend-neutral">
-            <i class="fa-solid fa-minus"></i>
-            Active roster
+        <div class="stat-value">{{ dashboard.total_students if dashboard else 0 }}</div>
+        <div class="stat-trend trend-positive">
+            <a href="{{ url_for('attendance') }}" class="stat-link">
+                Review student list <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-card teacher-stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Average Attendance</span>
+            <span class="stat-icon stat-icon--info"><i class="fa-solid fa-user-check"></i></span>
+        </div>
+        <div class="stat-value">{{ dashboard.attendance_percentage if dashboard else 92 }}%</div>
+        <div class="stat-trend trend-positive">
+            <i class="fa-solid fa-calendar-check"></i>
+            {{ dashboard.today_marked if dashboard else 0 }} marked today
         </div>
     </div>
 </div>
 
-<!-- Main Panels -->
-<div class="dashboard-row">
-    <!-- Chart Panel -->
-    <div class="panel">
-        <div class="panel-header">
-            <h2 class="panel-title">
-                <i class="fa-solid fa-chart-column"></i>
-                Class Average Performance
-            </h2>
-            <span class="role-chip">Subjects</span>
-        </div>
-        <div class="chart-container">
-            <div class="chart-scroll-wrapper">
-                <div class="chart-content">
-                    <div class="chart-bars">
-                        <div class="bar" style="height: 70%;" title="70%"></div>
-                        <div class="bar" style="height: 75%;" title="75%"></div>
-                        <div class="bar" style="height: 85%;" title="85%"></div>
-                        <div class="bar" style="height: 80%;" title="80%"></div>
-                        <div class="bar" style="height: 90%;" title="90%"></div>
-                        <div class="bar" style="height: 82%;" title="82%"></div>
-                    </div>
-                    <div class="chart-labels">
-                        <div class="chart-label">Math</div>
-                        <div class="chart-label">Physics</div>
-                        <div class="chart-label">English</div>
-                        <div class="chart-label">History</div>
-                        <div class="chart-label">CS</div>
-                        <div class="chart-label">Chem</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Activity Panel -->
-    <div class="panel">
+<div class="teacher-dashboard-grid">
+    <div class="panel teacher-side-panel">
         <div class="panel-header">
             <h2 class="panel-title">
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 Recent Submissions
             </h2>
+            <a href="{{ url_for('assignments') }}" class="panel-link">View all</a>
         </div>
         <div class="activity-list">
+            {% if dashboard and dashboard.recent_submissions %}
+            {% for submission in dashboard.recent_submissions %}
+            {% set username = submission.student_username | default('Student') %}
             <div class="activity-item">
-                <div class="activity-icon activity-icon--success">
-                    <i class="fa-solid fa-check"></i>
+                <div class="student-avatar {{ 'student-avatar--pink' if loop.index % 3 == 0 else 'student-avatar--blue' }}">
+                    {{ username[0:2] | upper }}
                 </div>
                 <div class="activity-content">
-                    <p><span class="activity-user">Alex Johnson</span> submitted Math HW</p>
-                    <span class="activity-time">5 mins ago</span>
+                    <p><span class="activity-user">{{ username | title }}</span></p>
+                    <span class="activity-time">{{ submission.dashboard_type }} · {{ submission.subject | default('Submitted work') }}</span>
                 </div>
+                <span class="submission-dot"></span>
             </div>
+            {% endfor %}
+            {% else %}
             <div class="activity-item">
-                <div class="activity-icon activity-icon--success">
-                    <i class="fa-solid fa-check"></i>
-                </div>
+                <div class="student-avatar student-avatar--blue">--</div>
                 <div class="activity-content">
-                    <p><span class="activity-user">Sarah Smith</span> submitted Science Project</p>
-                    <span class="activity-time">1 hour ago</span>
+                    <p><span class="activity-user">No new submissions</span></p>
+                    <span class="activity-time">Student uploads will appear here</span>
                 </div>
             </div>
-            <div class="activity-item">
-                <div class="activity-icon">
-                    <i class="fa-solid fa-file-lines"></i>
-                </div>
-                <div class="activity-content">
-                    <p><span class="activity-user">Mike Davis</span> submitted History Essay</p>
-                    <span class="activity-time">2 hours ago</span>
-                </div>
-            </div>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('grades') }}" class="btn btn-soft teacher-review-btn">
+            Review submissions
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-bolt"></i>
+                Quick Actions
+            </h2>
+        </div>
+        <div class="quick-actions">
+            <a href="{{ url_for('attendance') }}" class="quick-action">
+                <span class="quick-action-icon quick-action-icon--primary"><i class="fa-solid fa-user-check"></i></span>
+                <span><strong>Take attendance</strong><small>Mark today’s class</small></span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="{{ url_for('grades') }}" class="quick-action">
+                <span class="quick-action-icon quick-action-icon--success"><i class="fa-solid fa-award"></i></span>
+                <span><strong>Publish a grade</strong><small>Upload a student report</small></span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="{{ url_for('assignments') }}" class="quick-action">
+                <span class="quick-action-icon quick-action-icon--warning"><i class="fa-solid fa-file-circle-plus"></i></span>
+                <span><strong>Upload admit card</strong><small>Add an examination document</small></span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
         </div>
     </div>
+
 </div>
 {% endblock %}
