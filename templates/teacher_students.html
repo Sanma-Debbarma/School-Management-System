@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Student List | EduPortal SMS{% endblock %}
+{% block search_placeholder %}Search students by name, email, or phone...{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Student List</h1>
+        <p class="page-subtitle">Browse student contacts, filter by standard, and review attendance.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">{% if selected_standard == 'all' %}Total Students{% elif selected_standard == 'unassigned' %}Unassigned Students{% else %}Standard {{ selected_standard }} Students{% endif %}</span>
+            <span class="stat-icon stat-icon--success"><i class="fa-solid fa-users"></i></span>
+        </div>
+        <div class="stat-value">{{ students|length }}</div>
+        <div class="stat-trend trend-neutral">Across {{ total_student_count }} registered student{% if total_student_count != 1 %}s{% endif %}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <span class="stat-title">Attendance Records</span>
+            <span class="stat-icon stat-icon--primary"><i class="fa-solid fa-calendar-check"></i></span>
+        </div>
+        <div class="stat-value">{{ attendance_record_count }}</div>
+        <div class="stat-trend trend-neutral">Recorded for the selected students</div>
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-header">
+        <h2>Student Directory</h2>
+        <form method="get" action="{{ url_for('teacher_students') }}">
+            <label for="standardFilter">Filter by standard</label>
+            <select id="standardFilter" name="standard" class="form-input">
+                <option value="all" {{ 'selected' if selected_standard == 'all' else '' }}>All standards ({{ total_student_count }})</option>
+                {% for standard in range(1, 13) %}
+                <option value="{{ standard }}" {{ 'selected' if selected_standard == standard|string else '' }}>
+                    Standard {{ standard }} ({{ standard_counts[standard|string] }})
+                </option>
+                {% endfor %}
+                <option value="unassigned" {{ 'selected' if selected_standard == 'unassigned' else '' }}>Unassigned ({{ standard_counts.unassigned }})</option>
+            </select>
+        </form>
+        <span class="role-chip">{{ students|length }} Student{% if students|length != 1 %}s{% endif %}</span>
+    </div>
+    <div class="data-table-wrapper">
+        <table class="data-table searchable-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Standard</th>
+                    <th>Contact</th>
+                    <th>Gender</th>
+                    <th>Attendance</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>
+                        <strong>{{ student.username|title }}</strong>
+                        <small class="table-subtext">Student</small>
+                    </td>
+                    <td>
+                        {% if student.standard|string in standard_counts and student.standard|string != 'unassigned' %}
+                        Standard {{ student.standard }}
+                        {% else %}
+                        <span class="table-subtext">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if student.email %}<a href="mailto:{{ student.email }}">{{ student.email }}</a>{% else %}<span class="table-subtext">No email on file</span>{% endif %}
+                        {% if student.phone %}<small class="table-subtext"><a href="tel:{{ student.phone }}">{{ student.phone }}</a></small>{% endif %}
+                    </td>
+                    <td>{{ student.gender|default('Not provided', true)|title }}</td>
+                    <td>
+                        {% if student.attendance_summary.total %}
+                        <span class="status-badge {{ 'status-present' if student.attendance_summary.percentage >= 75 else 'status-late' }}">
+                            {{ student.attendance_summary.percentage }}%
+                        </span>
+                        <small class="table-subtext">
+                            {{ student.attendance_summary.attended }}/{{ student.attendance_summary.total }} attended
+                        </small>
+                        {% else %}
+                        <span class="table-subtext">No records yet</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ url_for('attendance') }}" class="action-pill action-pill--view">
+                                <i class="fa-solid fa-calendar-check"></i> Attendance
+                            </a>
+                            <a href="{{ url_for('grades') }}" class="action-pill action-pill--download">
+                                <i class="fa-solid fa-award"></i> Grades
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <i class="fa-solid fa-user-group"></i>
+                        {% if selected_standard == 'all' %}No students are registered yet.{% else %}No students found for this standard.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

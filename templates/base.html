@@ -79,10 +79,10 @@
                     <i class="fa-solid fa-list-check"></i>
                     <span>Task Manager</span>
                 </a>
-                <a href="{{ url_for('teacher_homework') }}"
-                    class="nav-item {{ 'active' if request.endpoint in ['teacher_homework', 'delete_homework', 'homework_feedback'] else '' }}">
-                    <i class="fa-solid fa-book-open"></i>
-                    <span>Homework</span>
+                <a href="{{ url_for('teacher_students') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'teacher_students' else '' }}">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Student List</span>
                 </a>
                 {% elif current_role == 'admin' %}
                 <div class="nav-divider"></div>

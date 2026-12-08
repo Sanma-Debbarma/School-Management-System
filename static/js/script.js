@@ -62,6 +62,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const standardFilter = document.getElementById('standardFilter');
+    if (standardFilter) {
+        standardFilter.addEventListener('change', () => {
+            standardFilter.form.submit();
+        });
+    }
+
     // Password Visibility Toggle
     const togglePasswords = document.querySelectorAll('.toggle-password');
     togglePasswords.forEach((toggle) => {
