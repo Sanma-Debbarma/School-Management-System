@@ -14,11 +14,13 @@
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-title">{% if selected_standard == 'all' %}Total Students{% elif selected_standard == 'unassigned' %}Unassigned Students{% else %}Standard {{ selected_standard }} Students{% endif %}</span>
+            <span class="stat-title">{% if selected_standard == 'all' %}Total Students{% elif selected_standard ==
+                'unassigned' %}Unassigned Students{% else %}Standard {{ selected_standard }} Students{% endif %}</span>
             <span class="stat-icon stat-icon--success"><i class="fa-solid fa-users"></i></span>
         </div>
         <div class="stat-value">{{ students|length }}</div>
-        <div class="stat-trend trend-neutral">Across {{ total_student_count }} registered student{% if total_student_count != 1 %}s{% endif %}</div>
+        <div class="stat-trend trend-neutral">Across {{ total_student_count }} registered student{% if
+            total_student_count != 1 %}s{% endif %}</div>
     </div>
     <div class="stat-card">
         <div class="stat-header">
@@ -36,13 +38,15 @@
         <form method="get" action="{{ url_for('teacher_students') }}">
             <label for="standardFilter">Filter by standard</label>
             <select id="standardFilter" name="standard" class="form-input">
-                <option value="all" {{ 'selected' if selected_standard == 'all' else '' }}>All standards ({{ total_student_count }})</option>
+                <option value="all" {{ 'selected' if selected_standard=='all' else '' }}>All standards ({{
+                    total_student_count }})</option>
                 {% for standard in range(1, 13) %}
-                <option value="{{ standard }}" {{ 'selected' if selected_standard == standard|string else '' }}>
+                <option value="{{ standard }}" {{ 'selected' if selected_standard==standard|string else '' }}>
                     Standard {{ standard }} ({{ standard_counts[standard|string] }})
                 </option>
                 {% endfor %}
-                <option value="unassigned" {{ 'selected' if selected_standard == 'unassigned' else '' }}>Unassigned ({{ standard_counts.unassigned }})</option>
+                <option value="unassigned" {{ 'selected' if selected_standard=='unassigned' else '' }}>Unassigned ({{
+                    standard_counts.unassigned }})</option>
             </select>
         </form>
         <span class="role-chip">{{ students|length }} Student{% if students|length != 1 %}s{% endif %}</span>
@@ -74,13 +78,16 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if student.email %}<a href="mailto:{{ student.email }}">{{ student.email }}</a>{% else %}<span class="table-subtext">No email on file</span>{% endif %}
-                        {% if student.phone %}<small class="table-subtext"><a href="tel:{{ student.phone }}">{{ student.phone }}</a></small>{% endif %}
+                        {% if student.email %}<a href="mailto:{{ student.email }}">{{ student.email }}</a>{% else
+                        %}<span class="table-subtext">No email on file</span>{% endif %}
+                        {% if student.phone %}<small class="table-subtext"><a href="tel:{{ student.phone }}">{{
+                                student.phone }}</a></small>{% endif %}
                     </td>
                     <td>{{ student.gender|default('Not provided', true)|title }}</td>
                     <td>
                         {% if student.attendance_summary.total %}
-                        <span class="status-badge {{ 'status-present' if student.attendance_summary.percentage >= 75 else 'status-late' }}">
+                        <span
+                            class="status-badge {{ 'status-present' if student.attendance_summary.percentage >= 75 else 'status-late' }}">
                             {{ student.attendance_summary.percentage }}%
                         </span>
                         <small class="table-subtext">
@@ -105,7 +112,8 @@
                 <tr>
                     <td colspan="6" class="empty-state">
                         <i class="fa-solid fa-user-group"></i>
-                        {% if selected_standard == 'all' %}No students are registered yet.{% else %}No students found for this standard.{% endif %}
+                        {% if selected_standard == 'all' %}No students are registered yet.{% else %}No students found
+                        for this standard.{% endif %}
                     </td>
                 </tr>
                 {% endfor %}

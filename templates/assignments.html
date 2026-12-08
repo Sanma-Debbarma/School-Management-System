@@ -33,15 +33,42 @@
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
-                <label for="exam_type">Examination Type</label>
-                <input id="exam_type" type="text" name="exam_type" maxlength="80" required
-                    placeholder="e.g. Final Examination" class="form-control">
+                <select id="assign_student" name="student_username" required class="form-control">
+                    <option value="">Final Examination</option>
+                    <option value="{{ s.username }}">Final</option>
+                    <label for="exam_type">Examination Type</label>
+                    <select id="exam_type" name="exam_type" required class="form-control">
+                        <option value="">-- Select Examination --</option>
+                        <option value="Final Examination">Final Examination</option>
+                        <option value="Midterm Examination">Midterm Examination</option>
+                        <option value="Half-Yearly Examination">Half-Yearly Examination</option>
+                        <option value="Unit Test">Unit Test</option>
+                    </select>
+
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
-                <label for="class_name">Class</label>
-                <input id="class_name" type="text" name="class_name" maxlength="40" required
-                    placeholder="e.g. Grade 10" class="form-control">
+                <select id="assign_student" name="student_username" required class="form-control">
+                    <option value="">Class</option>
+                    <option value="{{ s.username }}">1</option>
+                    <option value="{{ s.username }}">2</option>
+                    <option value="{{ s.username }}">3</option>
+                    <option value="{{ s.username }}">4</option>
+                    <option value="{{ s.username }}">5</option>
+                    <option value="{{ s.username }}">6</option>
+                    <option value="{{ s.username }}">7</option>
+                    <option value="{{ s.username }}">8</option>
+                    <option value="{{ s.username }}">9</option>
+                    <option value="{{ s.username }}">10</option>
+                    <option value="{{ s.username }}">11</option>
+                    <option value="{{ s.username }}">12</option>
+                    <label for="class_name">Class</label>
+                    <select id="class_name" name="class_name" required class="form-control">
+                        <option value="">-- Select Class --</option>
+                        {% for cls in range(1, 13) %}
+                        <option value="{{ cls }}">Class {{ cls }}</option>
+                        {% endfor %}
+                    </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
@@ -82,9 +109,10 @@
                 {% for assignment in uploaded_assignments %}
                 <tr>
                     <td style="font-weight: 600; text-transform: capitalize;">{{ assignment.student_username }}</td>
-                    <td>{{ assignment.class_name | default(assignment.subject, true) }}</td>
-                    <td>{{ assignment.exam_type | default('Hall Admit Card', true) }}</td>
-                    <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%Y') }}
+                    <td>{{ assignment.class_name or assignment.subject or '-' }}</td>
+                    <td>{{ assignment.exam_type or 'Hall Admit Card' }}</td>
+                    <td style="color: var(--text-secondary);">{{ assignment.upload_date.strftime('%b %d, %Y') if
+                        assignment.upload_date else '-' }}
                     </td>
                     <td>
                         <div class="table-actions">

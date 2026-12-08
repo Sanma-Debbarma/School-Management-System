@@ -3,36 +3,64 @@
 {% block search_placeholder %}Search substitute requests...{% endblock %}
 
 {% block content %}
-<div class="page-header"><div><h1 class="page-title">Substitute Request Approval</h1><p class="page-subtitle">Assign teachers and approve or reject class coverage.</p></div></div>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Substitute Request Approval</h1>
+        <p class="page-subtitle">Assign teachers and approve or reject class coverage.</p>
+    </div>
+</div>
 
 <div class="section-card">
-    <div class="section-header"><h2>All Requests</h2><span class="role-chip">{{ requests|length }} Requests</span></div>
+    <div class="section-header">
+        <h2>All Requests</h2><span class="role-chip">{{ requests|length }} Requests</span>
+    </div>
     <div class="data-table-wrapper">
         <table class="data-table searchable-table">
-            <thead><tr><th>Requested By</th><th>Class / Subject</th><th>Date</th><th>Reason</th><th>Status / Action</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>Requested By</th>
+                    <th>Class / Subject</th>
+                    <th>Date</th>
+                    <th>Reason</th>
+                    <th>Status / Action</th>
+                </tr>
+            </thead>
             <tbody>
-            {% for request in requests %}
-            <tr>
-                <td><strong>{{ request.requesting_teacher|title }}</strong></td>
-                <td>{{ request.class_name }} · {{ request.subject }}</td>
-                <td>{{ request.substitute_date }}</td>
-                <td>{{ request.reason }}</td>
-                <td>
-                    {% if request.status == 'pending' %}
-                    <form method="POST" action="{{ url_for('update_substitute_request', request_id=request._id, action='approve') }}" class="inline-form substitute-admin-form">
-                        <select name="assigned_teacher" class="form-control" required><option value="">Select substitute</option>{% for teacher in teachers %}<option value="{{ teacher.username }}">{{ teacher.username|title }}</option>{% endfor %}</select>
-                        <button type="submit" class="action-pill action-pill--download"><i class="fa-solid fa-check"></i> Approve</button>
-                    </form>
-                    <form method="POST" action="{{ url_for('update_substitute_request', request_id=request._id, action='reject') }}" class="inline-form"><button type="submit" class="action-pill action-pill--danger"><i class="fa-solid fa-xmark"></i> Reject</button></form>
-                    {% else %}
-                    <span class="status-badge status-{{ request.status }}">{{ request.status|title }}</span>
-                    {% if request.assigned_teacher %}<small class="table-subtext">{{ request.assigned_teacher|title }}</small>{% endif %}
-                    {% endif %}
-                </td>
-            </tr>
-            {% else %}
-            <tr><td colspan="5" class="empty-state"><i class="fa-solid fa-user-clock"></i>No substitute requests.</td></tr>
-            {% endfor %}
+                {% for request in requests %}
+                <tr>
+                    <td><strong>{{ request.requesting_teacher|title }}</strong></td>
+                    <td>{{ request.class_name }} · {{ request.subject }}</td>
+                    <td>{{ request.substitute_date }}</td>
+                    <td>{{ request.reason }}</td>
+                    <td>
+                        {% if request.status == 'pending' %}
+                        <form method="POST"
+                            action="{{ url_for('update_substitute_request', request_id=request._id, action='approve') }}"
+                            class="inline-form substitute-admin-form">
+                            <select name="assigned_teacher" class="form-control" required>
+                                <option value="">Select substitute</option>{% for teacher in teachers %}<option
+                                    value="{{ teacher.username }}">{{ teacher.username|title }}</option>{% endfor %}
+                            </select>
+                            <button type="submit" class="action-pill action-pill--download"><i
+                                    class="fa-solid fa-check"></i> Approve</button>
+                        </form>
+                        <form method="POST"
+                            action="{{ url_for('update_substitute_request', request_id=request._id, action='reject') }}"
+                            class="inline-form"><button type="submit" class="action-pill action-pill--danger"><i
+                                    class="fa-solid fa-xmark"></i> Reject</button></form>
+                        {% else %}
+                        <span class="status-badge status-{{ request.status }}">{{ request.status|title }}</span>
+                        {% if request.assigned_teacher %}<small class="table-subtext">{{ request.assigned_teacher|title
+                            }}</small>{% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state"><i class="fa-solid fa-user-clock"></i>No substitute requests.
+                    </td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>

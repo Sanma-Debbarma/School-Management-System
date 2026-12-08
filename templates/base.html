@@ -13,7 +13,8 @@
 <body>
     {% set current_role = session.get('role', 'student') %}
     {% set display_name = (user.username if user is defined and user else session.get('user', 'User')) %}
-    {% set dashboard_url = url_for('admin') if current_role == 'admin' else url_for('teacher') if current_role == 'teacher' else url_for('student') %}
+    {% set dashboard_url = url_for('admin') if current_role == 'admin' else url_for('teacher') if current_role ==
+    'teacher' else url_for('student') %}
 
     <div class="dashboard-layout">
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -42,18 +43,14 @@
                     <i class="fa-solid fa-border-all"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="{{ url_for('assignments') }}"
-                    class="nav-item {{ 'active' if request.endpoint == 'assignments' else '' }}">
-                    <i class="fa-solid fa-file-pen"></i>
-                    <span>Assignments</span>
-                </a>
                 <a href="{{ url_for('attendance') }}"
                     class="nav-item {{ 'active' if request.endpoint == 'attendance' else '' }}">
                     <i class="fa-solid fa-calendar-check"></i>
                     <span>Attendance</span>
                 </a>
-                <details class="nav-group" {{ 'open' if request.endpoint in ['assignments', 'grades'] else '' }}>
-                    <summary class="nav-item nav-group-toggle {{ 'active' if request.endpoint in ['assignments', 'grades'] else '' }}">
+                <details class="nav-group" {{ 'open' if request.endpoint in ['assignments', 'grades' ] else '' }}>
+                    <summary
+                        class="nav-item nav-group-toggle {{ 'active' if request.endpoint in ['assignments', 'grades'] else '' }}">
                         <i class="fa-solid fa-file-circle-check"></i>
                         <span>Examination</span>
                         <i class="fa-solid fa-chevron-down nav-group-chevron"></i>
@@ -128,7 +125,8 @@
                 <div class="header-actions">
                     {% if current_role == 'teacher' %}
                     <div class="notification-bell-wrap">
-                        <a href="{{ url_for('teacher_notifications') }}" class="icon-btn notification-bell" title="Notifications">
+                        <a href="{{ url_for('teacher_notifications') }}" class="icon-btn notification-bell"
+                            title="Notifications">
                             <i class="fa-solid fa-bell"></i>
                             {% if teacher_unread_count %}
                             <span class="notification-badge">{{ teacher_unread_count }}</span>
@@ -141,7 +139,8 @@
                             </div>
                             {% if teacher_recent_notifications %}
                             {% for notification in teacher_recent_notifications %}
-                            <a href="{{ notification.link or url_for('teacher_notifications') }}" class="notification-preview {{ 'unread' if not notification.read else '' }}">
+                            <a href="{{ notification.link or url_for('teacher_notifications') }}"
+                                class="notification-preview {{ 'unread' if not notification.read else '' }}">
                                 <span class="notification-preview-icon"><i class="fa-solid fa-bell"></i></span>
                                 <span>
                                     <strong>{{ notification.title }}</strong>
@@ -176,7 +175,8 @@
                 <div class="flash-messages">
                     {% for message in messages %}
                     {% set lower_msg = message.lower() %}
-                    {% set is_success = ('success' in lower_msg or 'uploaded' in lower_msg or 'updated' in lower_msg or 'marked' in lower_msg) %}
+                    {% set is_success = ('success' in lower_msg or 'uploaded' in lower_msg or 'updated' in lower_msg or
+                    'marked' in lower_msg) %}
                     <div class="flash-alert {{ 'flash-alert--success' if is_success else 'flash-alert--error' }}">
                         <i class="fa-solid {{ 'fa-circle-check' if is_success else 'fa-circle-exclamation' }}"></i>
                         <span>{{ message }}</span>

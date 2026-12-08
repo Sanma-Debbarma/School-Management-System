@@ -22,7 +22,8 @@
             </div>
             <div class="form-group">
                 <label for="task_description">Description</label>
-                <textarea id="task_description" name="description" class="form-control" maxlength="1000" rows="4"></textarea>
+                <textarea id="task_description" name="description" class="form-control" maxlength="1000"
+                    rows="4"></textarea>
             </div>
             <div class="module-form-grid">
                 <div class="form-group">
@@ -49,29 +50,46 @@
         </div>
         <div class="data-table-wrapper">
             <table class="data-table searchable-table">
-                <thead><tr><th>Task</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Deadline</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
                 <tbody>
-                {% for task in tasks %}
-                <tr>
-                    <td><strong>{{ task.title }}</strong><small class="table-subtext">{{ task.description or 'No description' }}</small></td>
-                    <td>{{ task.deadline }}</td>
-                    <td><span class="priority-badge priority-{{ task.priority }}">{{ task.priority|title }}</span></td>
-                    <td><span class="status-badge status-{{ task.display_status }}">{{ task.display_status|title }}</span></td>
-                    <td>
-                        <button type="button" class="action-pill action-pill--view task-edit-button"
-                            data-id="{{ task._id }}" data-title="{{ task.title|e }}" data-description="{{ task.description|default('', true)|e }}"
-                            data-deadline="{{ task.deadline }}" data-priority="{{ task.priority }}" data-status="{{ task.status }}">
-                            <i class="fa-solid fa-pen"></i> Edit
-                        </button>
-                        <form method="POST" action="{{ url_for('delete_teacher_task', task_id=task._id) }}" class="inline-form"
-                            onsubmit="return confirm('Delete this task?');">
-                            <button type="submit" class="action-pill action-pill--danger"><i class="fa-solid fa-trash"></i> Delete</button>
-                        </form>
-                    </td>
-                </tr>
-                {% else %}
-                <tr><td colspan="5" class="empty-state"><i class="fa-solid fa-list-check"></i>No tasks created yet.</td></tr>
-                {% endfor %}
+                    {% for task in tasks %}
+                    <tr>
+                        <td><strong>{{ task.title }}</strong><small class="table-subtext">{{ task.description or 'No
+                                description' }}</small></td>
+                        <td>{{ task.deadline }}</td>
+                        <td><span class="priority-badge priority-{{ task.priority }}">{{ task.priority|title }}</span>
+                        </td>
+                        <td><span class="status-badge status-{{ task.display_status }}">{{ task.display_status|title
+                                }}</span></td>
+                        <td>
+                            <button type="button" class="action-pill action-pill--view task-edit-button"
+                                data-id="{{ task._id }}" data-title="{{ task.title|e }}"
+                                data-description="{{ task.description|default('', true)|e }}"
+                                data-deadline="{{ task.deadline }}" data-priority="{{ task.priority }}"
+                                data-status="{{ task.status }}">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                            <form method="POST" action="{{ url_for('delete_teacher_task', task_id=task._id) }}"
+                                class="inline-form" onsubmit="return confirm('Delete this task?');">
+                                <button type="submit" class="action-pill action-pill--danger"><i
+                                        class="fa-solid fa-trash"></i> Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-state"><i class="fa-solid fa-list-check"></i>No tasks created yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
@@ -86,13 +104,24 @@
         </div>
         <form id="taskEditForm" method="POST" class="module-form">
             <input type="hidden" name="status" id="edit_task_status">
-            <div class="form-group"><label>Task title</label><input name="title" id="edit_task_title" class="form-control" maxlength="120" required></div>
-            <div class="form-group"><label>Description</label><textarea name="description" id="edit_task_description" class="form-control" maxlength="1000" rows="3"></textarea></div>
+            <div class="form-group"><label>Task title</label><input name="title" id="edit_task_title"
+                    class="form-control" maxlength="120" required></div>
+            <div class="form-group"><label>Description</label><textarea name="description" id="edit_task_description"
+                    class="form-control" maxlength="1000" rows="3"></textarea></div>
             <div class="module-form-grid">
-                <div class="form-group"><label>Deadline</label><input name="deadline" id="edit_task_deadline" type="date" class="form-control" required></div>
-                <div class="form-group"><label>Priority</label><select name="priority" id="edit_task_priority" class="form-control"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+                <div class="form-group"><label>Deadline</label><input name="deadline" id="edit_task_deadline"
+                        type="date" class="form-control" required></div>
+                <div class="form-group"><label>Priority</label><select name="priority" id="edit_task_priority"
+                        class="form-control">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select></div>
             </div>
-            <div class="form-group"><label>Status</label><select id="edit_task_status_select" class="form-control"><option value="pending">Pending</option><option value="completed">Completed</option></select></div>
+            <div class="form-group"><label>Status</label><select id="edit_task_status_select" class="form-control">
+                    <option value="pending">Pending</option>
+                    <option value="completed">Completed</option>
+                </select></div>
             <button type="submit" class="btn btn-primary btn-block">Save changes</button>
         </form>
     </div>
@@ -101,23 +130,23 @@
 
 {% block extra_scripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const modal = document.getElementById('taskEditModal');
-    document.querySelectorAll('.task-edit-button').forEach(button => button.addEventListener('click', function () {
-        document.getElementById('taskEditForm').action = '/teacher/tasks/edit/' + this.dataset.id;
-        document.getElementById('edit_task_title').value = this.dataset.title;
-        document.getElementById('edit_task_description').value = this.dataset.description;
-        document.getElementById('edit_task_deadline').value = this.dataset.deadline;
-        document.getElementById('edit_task_priority').value = this.dataset.priority;
-        document.getElementById('edit_task_status_select').value = this.dataset.status;
-        document.getElementById('edit_task_status').value = this.dataset.status;
-        modal.classList.add('open');
-    }));
-    document.getElementById('edit_task_status_select').addEventListener('change', function () {
-        document.getElementById('edit_task_status').value = this.value;
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('taskEditModal');
+        document.querySelectorAll('.task-edit-button').forEach(button => button.addEventListener('click', function () {
+            document.getElementById('taskEditForm').action = '/teacher/tasks/edit/' + this.dataset.id;
+            document.getElementById('edit_task_title').value = this.dataset.title;
+            document.getElementById('edit_task_description').value = this.dataset.description;
+            document.getElementById('edit_task_deadline').value = this.dataset.deadline;
+            document.getElementById('edit_task_priority').value = this.dataset.priority;
+            document.getElementById('edit_task_status_select').value = this.dataset.status;
+            document.getElementById('edit_task_status').value = this.dataset.status;
+            modal.classList.add('open');
+        }));
+        document.getElementById('edit_task_status_select').addEventListener('change', function () {
+            document.getElementById('edit_task_status').value = this.value;
+        });
+        document.querySelector('.modal-close').addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
     });
-    document.querySelector('.modal-close').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
-});
 </script>
 {% endblock %}

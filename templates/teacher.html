@@ -10,8 +10,8 @@
         <h1 class="page-title">Welcome, {{ (user.username | title) if user else 'Teacher' }}</h1>
         <p class="page-subtitle">Here is what is happening with your classes today.</p>
     </div>
-    
-    </div>
+
+</div>
 </div>
 
 <div class="stats-grid teacher-stats-grid">
@@ -22,7 +22,7 @@
         </div>
         <div class="stat-value">Attendance</div>
         <div class="stat-trend trend-positive">
-          
+
             <a href="{{ url_for('attendance') }}" class="stat-link">Mark attendance --></a>
         </div>
     </div>
@@ -34,7 +34,7 @@
         </div>
         <div class="stat-value">Add Results </div>
         <div class="stat-trend trend-warning">
-            
+
             <a href="{{ url_for('grades') }}" class="stat-link">Review grades --></a>
         </div>
     </div>
@@ -78,7 +78,8 @@
     </div>
     {% if not dashboard.total_students %}
     <p class="standard-overview-empty">
-        No student accounts are registered yet. Register students and choose their standard from 1 to 12 to see class counts here.
+        No student accounts are registered yet. Register students and choose their standard from 1 to 12 to see class
+        counts here.
     </p>
     {% endif %}
     <div class="standard-count-grid">
@@ -105,12 +106,14 @@
             {% for submission in dashboard.recent_submissions %}
             {% set username = submission.student_username | default('Student') %}
             <div class="activity-item">
-                <div class="student-avatar {{ 'student-avatar--pink' if loop.index % 3 == 0 else 'student-avatar--blue' }}">
+                <div
+                    class="student-avatar {{ 'student-avatar--pink' if loop.index % 3 == 0 else 'student-avatar--blue' }}">
                     {{ username[0:2] | upper }}
                 </div>
                 <div class="activity-content">
                     <p><span class="activity-user">{{ username | title }}</span></p>
-                    <span class="activity-time">{{ submission.dashboard_type }} · {{ submission.subject | default('Submitted work') }}</span>
+                    <span class="activity-time">{{ submission.dashboard_type }} · {{ submission.subject |
+                        default('Submitted work') }}</span>
                 </div>
                 <span class="submission-dot"></span>
             </div>
@@ -150,7 +153,8 @@
                 <i class="fa-solid fa-chevron-right"></i>
             </a>
             <a href="{{ url_for('assignments') }}" class="quick-action">
-                <span class="quick-action-icon quick-action-icon--warning"><i class="fa-solid fa-file-circle-plus"></i></span>
+                <span class="quick-action-icon quick-action-icon--warning"><i
+                        class="fa-solid fa-file-circle-plus"></i></span>
                 <span><strong>Upload admit card</strong><small>Add an examination document</small></span>
                 <i class="fa-solid fa-chevron-right"></i>
             </a>
