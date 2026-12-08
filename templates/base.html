@@ -57,6 +57,50 @@
                     <i class="fa-solid fa-calendar-check"></i>
                     <span>Attendance</span>
                 </a>
+                {% if current_role == 'teacher' %}
+                <div class="nav-divider"></div>
+                <div class="nav-section-label">Teaching</div>
+                <a href="{{ url_for('teacher_tasks') }}"
+                    class="nav-item {{ 'active' if request.endpoint in ['teacher_tasks', 'edit_teacher_task', 'delete_teacher_task'] else '' }}">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Task Manager</span>
+                </a>
+                <a href="{{ url_for('teacher_homework') }}"
+                    class="nav-item {{ 'active' if request.endpoint in ['teacher_homework', 'delete_homework', 'homework_feedback'] else '' }}">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Homework</span>
+                </a>
+                <a href="{{ url_for('teacher_performance') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'teacher_performance' else '' }}">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Performance</span>
+                </a>
+                <a href="{{ url_for('teacher_substitutes') }}"
+                    class="nav-item {{ 'active' if request.endpoint == 'teacher_substitutes' else '' }}">
+                    <i class="fa-solid fa-user-clock"></i>
+                    <span>Substitute Classes</span>
+                </a>
+                <a href="{{ url_for('teacher_lesson_planner') }}"
+                    class="nav-item {{ 'active' if request.endpoint in ['teacher_lesson_planner', 'edit_lesson_plan', 'delete_lesson_plan'] else '' }}">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <span>Lesson Planner</span>
+                </a>
+                <a href="{{ url_for('teacher_notifications') }}"
+                    class="nav-item {{ 'active' if 'notification' in request.endpoint else '' }}">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Notifications</span>
+                    {% if teacher_unread_count %}
+                    <span class="nav-counter">{{ teacher_unread_count }}</span>
+                    {% endif %}
+                </a>
+                {% elif current_role == 'admin' %}
+                <div class="nav-divider"></div>
+                <a href="{{ url_for('admin_substitutes') }}"
+                    class="nav-item {{ 'active' if request.endpoint in ['admin_substitutes', 'update_substitute_request'] else '' }}">
+                    <i class="fa-solid fa-user-clock"></i>
+                    <span>Substitute Requests</span>
+                </a>
+                {% endif %}
 
                 <div class="nav-divider"></div>
                 <div class="nav-section-label">Account</div>
@@ -91,6 +135,35 @@
                 </div>
 
                 <div class="header-actions">
+                    {% if current_role == 'teacher' %}
+                    <div class="notification-bell-wrap">
+                        <a href="{{ url_for('teacher_notifications') }}" class="icon-btn notification-bell" title="Notifications">
+                            <i class="fa-solid fa-bell"></i>
+                            {% if teacher_unread_count %}
+                            <span class="notification-badge">{{ teacher_unread_count }}</span>
+                            {% endif %}
+                        </a>
+                        <div class="notification-dropdown">
+                            <div class="notification-dropdown-header">
+                                <strong>Notifications</strong>
+                                <a href="{{ url_for('teacher_notifications') }}">View all</a>
+                            </div>
+                            {% if teacher_recent_notifications %}
+                            {% for notification in teacher_recent_notifications %}
+                            <a href="{{ notification.link or url_for('teacher_notifications') }}" class="notification-preview {{ 'unread' if not notification.read else '' }}">
+                                <span class="notification-preview-icon"><i class="fa-solid fa-bell"></i></span>
+                                <span>
+                                    <strong>{{ notification.title }}</strong>
+                                    <small>{{ notification.message }}</small>
+                                </span>
+                            </a>
+                            {% endfor %}
+                            {% else %}
+                            <div class="notification-empty">No notifications</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
                     <span class="role-chip">
                         <i class="fa-solid fa-shield-halved"></i>
                         {{ current_role }}
